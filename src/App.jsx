@@ -17,12 +17,18 @@ import {
   Clock,
   Globe,
   ShieldCheck,
+  Shield,
+  ShieldAlert,
+  AlertOctagon,
+  Unplug,
+  Gauge,
   Cpu,
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import {
   BRAND_CONFIG,
+  SECURITY_LAYERS,
   VEHICLE_CATEGORIES,
   PRICING_PLANS,
   EUROPEAN_HARDWARE,
@@ -186,6 +192,9 @@ export default function App() {
             <a href="#tecnologia" className="hover:text-[#0066cc] transition-colors">
               Equipos Europeos
             </a>
+            <a href="#seguridad" className="hover:text-[#0066cc] transition-colors">
+              Seguridad Activa
+            </a>
             <a href="#planes" className="hover:text-[#0066cc] transition-colors">
               Planes y Precios
             </a>
@@ -276,7 +285,7 @@ export default function App() {
           <div className="lg:col-span-5 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f7] border border-black/[0.06] text-xs font-medium text-[#1d1d1f]">
               <span className="w-2 h-2 rounded-full bg-[#0066cc]" />
-              <span>Ingeniería GPS Europea 4G LTE • Estándar Internacional</span>
+              <span>Ingeniería GPS Europea 4G LTE • 5 Capas de Seguridad Activa</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-tight text-[#1d1d1f] leading-[1.06]">
@@ -285,11 +294,11 @@ export default function App() {
             </h1>
 
             <p className="text-base sm:text-lg text-[#6e6e73] leading-relaxed">
-              Protege y supervisa desde <strong className="text-[#1d1d1f]">camionetas particulares</strong>,{' '}
-              <strong className="text-[#1d1d1f]">familias multi-vehículo</strong> y{' '}
-              <strong className="text-[#1d1d1f]">motos</strong>, hasta minivanes{' '}
-              <strong className="text-[#1d1d1f]">Mercedes-Benz</strong>,{' '}
-              <strong className="text-[#1d1d1f]">Renault</strong>, camiones y tráileres de 24V.
+              Con <strong className="text-[#1d1d1f]">Modo Resguardo 20 m + Anti-Jammer</strong>,{' '}
+              <strong className="text-[#1d1d1f]">Detección de Choques y Caídas</strong>,{' '}
+              <strong className="text-[#1d1d1f]">Sabotaje de Batería</strong> y{' '}
+              <strong className="text-[#1d1d1f]">Botón Físico SOS</strong>. Desde autos, camionetas
+              y motos hasta minivanes Mercedes-Benz, Renault y camiones 24V.
             </p>
 
             {/* Selector Interactivo Rápido: El usuario hace clic y cambia la vista derecha en vivo */}
@@ -614,16 +623,19 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        const personalPlan = PRICING_PLANS.find((p) => p.id === 'personal');
+                        const plusPlan = PRICING_PLANS.find((p) => p.id === 'seguridad_plus');
+                        const empPlan = PRICING_PLANS.find((p) => p.id === 'empresarial');
                         openProductQuoteModal({
                           title: `${hw.modelTitle} (${hw.referenceCode})`,
                           priceLabel:
                             hw.id === 'fmc920'
-                              ? 'Plan Personal — S/ 1,330 (1er Año Completo)'
-                              : 'Plan Seguridad Plus S/ 1,590 o Empresarial S/ 1,770',
+                              ? `Plan Personal — ${formatPEN(personalPlan?.firstYearTotal || 889)} (1er Año Completo)`
+                              : `Seguridad Plus ${formatPEN(plusPlan?.firstYearTotal || 1039)} o Empresarial ${formatPEN(empPlan?.firstYearTotal || 1189)}`,
                           defaultVehicle: hw.idealFor,
-                        })
-                      }
+                        });
+                      }}
                       className="self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs font-semibold transition-all cursor-pointer shrink-0"
                     >
                       Cotizar este equipo
@@ -701,6 +713,112 @@ export default function App() {
       </section>
 
       {/* =====================================================================
+          4B. 5 CAPAS DE SEGURIDAD ACTIVA (DIFERENCIADOR EXCLUSIVO COPAI GPS)
+      ====================================================================== */}
+      <section
+        id="seguridad"
+        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#0B0F17] text-white border-t border-white/10"
+      >
+        <div className="w-full">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-semibold uppercase tracking-widest text-sky-300">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Protección Inteligente 24/7</span>
+              </div>
+              <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                5 alertas inteligentes que cuidan tu vehículo y a tu familia.
+              </h2>
+              <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
+                No es solo un punto en el mapa. CopAI GPS combina sensores europeos de impacto,
+                inclinación y corte eléctrico con vigilancia Anti-Jammer y notificaciones Push que
+                suenan incluso con tu celular bloqueado.
+              </p>
+            </div>
+            <a
+              href="#planes"
+              className="self-start lg:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0B0F17] hover:bg-slate-200 text-xs sm:text-sm font-bold transition-all shrink-0"
+            >
+              <span>Ver planes desde S/ 889</span>
+              <ChevronRight className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            {SECURITY_LAYERS.map((layer) => {
+              const styleMap = {
+                violet: {
+                  Icon: Shield,
+                  bg: 'linear-gradient(155deg, rgba(139, 92, 246, 0.24) 0%, rgba(19, 24, 36, 0.96) 65%)',
+                  border: 'border-violet-400/40',
+                  iconCls: 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-400/40',
+                  badgeCls: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
+                },
+                fuchsia: {
+                  Icon: AlertOctagon,
+                  bg: 'linear-gradient(155deg, rgba(217, 70, 239, 0.25) 0%, rgba(19, 24, 36, 0.96) 65%)',
+                  border: 'border-fuchsia-400/45',
+                  iconCls: 'bg-fuchsia-500/20 text-fuchsia-300 ring-1 ring-fuchsia-400/40',
+                  badgeCls: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/30',
+                },
+                orange: {
+                  Icon: Unplug,
+                  bg: 'linear-gradient(155deg, rgba(249, 115, 22, 0.24) 0%, rgba(19, 24, 36, 0.96) 65%)',
+                  border: 'border-orange-400/40',
+                  iconCls: 'bg-orange-500/20 text-orange-300 ring-1 ring-orange-400/40',
+                  badgeCls: 'text-orange-300 bg-orange-500/15 border-orange-400/30',
+                },
+                red: {
+                  Icon: ShieldAlert,
+                  bg: 'linear-gradient(155deg, rgba(239, 68, 68, 0.26) 0%, rgba(19, 24, 36, 0.96) 65%)',
+                  border: 'border-red-400/45',
+                  iconCls: 'bg-red-500/20 text-red-300 ring-1 ring-red-400/40',
+                  badgeCls: 'text-red-300 bg-red-500/15 border-red-400/30',
+                },
+                amber: {
+                  Icon: Gauge,
+                  bg: 'linear-gradient(155deg, rgba(234, 179, 8, 0.22) 0%, rgba(19, 24, 36, 0.96) 65%)',
+                  border: 'border-amber-400/40',
+                  iconCls: 'bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40',
+                  badgeCls: 'text-amber-300 bg-amber-400/15 border-amber-400/30',
+                },
+              };
+              const st = styleMap[layer.accent] || styleMap.violet;
+              const IconComp = st.Icon;
+              return (
+                <div
+                  key={layer.id}
+                  style={{ background: st.bg }}
+                  className={`rounded-3xl p-5 border ${st.border} flex flex-col justify-between gap-4`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${st.iconCls}`}>
+                        <IconComp className="w-5 h-5" />
+                      </div>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${st.badgeCls}`}>
+                        {layer.badge}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-base sm:text-lg font-bold text-white leading-snug">
+                      {layer.title}
+                    </h3>
+                    <p className="mt-2 text-xs text-slate-300 leading-relaxed">
+                      {layer.description}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-white/10 text-[11px] font-semibold text-slate-200 flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>{layer.includedIn}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
           5. PLANES Y PRECIOS TRANSPARENTES (A PANTALLA COMPLETA + WHATSAPP Y CORREO)
       ====================================================================== */}
       <section
@@ -744,7 +862,7 @@ export default function App() {
                 >
                   {plan.featured && (
                     <div className="absolute -top-3.5 left-6 bg-[#0066cc] text-white text-[11px] font-semibold uppercase tracking-wider px-4 py-1 rounded-full">
-                      Más Solicitado
+                      {plan.highlightBadge || 'Más Solicitado'}
                     </div>
                   )}
 
@@ -777,7 +895,7 @@ export default function App() {
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-[#6e6e73]">
-                            Servicio anual (equiv. S/ {plan.monthlyEquivalent}/mes):
+                            Servicio anual (equiv. S/ {Number(plan.monthlyEquivalent).toFixed(2).replace(/\.00$/, '')}/mes):
                           </span>
                           <span className="font-semibold text-[#1d1d1f]">
                             {formatPEN(plan.annualServicePrice)}
@@ -1131,10 +1249,10 @@ export default function App() {
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {PLATFORM_CAPABILITIES.map((cap, idx) => {
               const icons = [
-                Smartphone,
+                Shield,
+                AlertOctagon,
                 BellRing,
                 Navigation,
-                Clock,
                 Users,
                 FileSpreadsheet,
               ];

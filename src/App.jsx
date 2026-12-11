@@ -25,12 +25,18 @@ import {
   Cpu,
   SlidersHorizontal,
   Sparkles,
+  Power,
+  Store,
+  TrendingUp,
+  PackageCheck,
 } from 'lucide-react';
 import {
   BRAND_CONFIG,
+  SOS_EXTRA_PRICE,
   SECURITY_LAYERS,
   VEHICLE_CATEGORIES,
   PRICING_PLANS,
+  DISTRIBUTOR_PROGRAM,
   EUROPEAN_HARDWARE,
   PLATFORM_CAPABILITIES,
   FAQ_ITEMS,
@@ -57,7 +63,11 @@ export default function App() {
   // Calculadora interactiva
   const [selectedPlanId, setSelectedPlanId] = useState('seguridad_plus');
   const [vehicleCount, setVehicleCount] = useState(1);
+  const [includeSosExtra, setIncludeSosExtra] = useState(false);
   const [selectedVehicleType, setSelectedVehicleType] = useState('Camioneta / Auto Particular');
+
+  // Simulador interactivo de rentabilidad para Socios Distribuidores B2B
+  const [partnerUnits, setPartnerUnits] = useState(10);
 
   // Acordeón FAQ
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
@@ -90,30 +100,63 @@ export default function App() {
 
   const calculation = useMemo(() => {
     const count = Math.max(1, Math.min(100, Number(vehicleCount) || 1));
-    const equipmentTotal = activePlan.equipmentAndInstallPrice * count;
+    const sosApplies = !activePlan.includesSosButton && includeSosExtra;
+    const sosExtraTotal = sosApplies ? SOS_EXTRA_PRICE * count : 0;
+    const equipmentTotal = activePlan.equipmentAndInstallPrice * count + sosExtraTotal;
     const annualServiceTotal = activePlan.annualServicePrice * count;
-    const firstYearTotal = activePlan.firstYearTotal * count;
+    const firstYearTotal = activePlan.firstYearTotal * count + sosExtraTotal;
     const renewalAnnualTotal = activePlan.renewalAnnualPrice * count;
     return {
       count,
+      sosApplies,
+      sosExtraTotal,
       equipmentTotal,
       annualServiceTotal,
       firstYearTotal,
       renewalAnnualTotal,
     };
-  }, [activePlan, vehicleCount]);
+  }, [activePlan, vehicleCount, includeSosExtra]);
+
+  const partnerProjection = useMemo(() => {
+    const units = Math.max(1, Math.min(100, Number(partnerUnits) || 10));
+    const hwUnit = units >= 5 ? 240 : 250;
+    const annualPlatform = units >= 51 ? 145 : units >= 21 ? 165 : 190;
+    const { sampleSellingFirstYear, sampleRenewalPrice, estimatedElectricianCost, relayCost } =
+      DISTRIBUTOR_PROGRAM.profitDefaults;
+    const unitCostYear1 = hwUnit + relayCost + annualPlatform + estimatedElectricianCost;
+    const unitProfitYear1 = sampleSellingFirstYear - unitCostYear1;
+    const unitProfitYear2 = sampleRenewalPrice - annualPlatform;
+    return {
+      units,
+      hwUnit,
+      annualPlatform,
+      freeActivation: units >= DISTRIBUTOR_PROGRAM.freeActivationPackUnits,
+      unitCostYear1,
+      unitProfitYear1,
+      totalProfitYear1: unitProfitYear1 * units,
+      unitProfitYear2,
+      totalProfitYear2: unitProfitYear2 * units,
+    };
+  }, [partnerUnits]);
 
   const calculatorSummaryText = useMemo(() => {
     return [
       `Hola ${BRAND_CONFIG.companyName}, deseo cotizar el servicio ${activePlan.name}:`,
       `• Tipo de vehículo: ${selectedVehicleType}`,
       `• Cantidad de unidades: ${calculation.count} ${calculation.count === 1 ? 'vehículo' : 'vehículos'}`,
+      calculation.sosApplies
+        ? `• Extra Botón Físico SOS: +${formatPEN(calculation.sosExtraTotal)} (${formatPEN(SOS_EXTRA_PRICE)}/vehículo)`
+        : activePlan.includesSosButton
+        ? `• Botón Físico SOS: Incluido en el plan`
+        : null,
       `• Equipo Europeo 4G + Instalación: ${formatPEN(calculation.equipmentTotal)}`,
       `• Servicio Anual (SIM 4G + Plataforma): ${formatPEN(calculation.annualServiceTotal)}`,
       `• Total Primer Año: ${formatPEN(calculation.firstYearTotal)}`,
       `• Renovación desde 2do año: ${formatPEN(calculation.renewalAnnualTotal)}/año`,
       `Quedo atento(a) para coordinar disponibilidad e instalación.`,
-    ].join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
   }, [activePlan, selectedVehicleType, calculation]);
 
   const calculatorWhatsAppLink = useMemo(
@@ -185,12 +228,12 @@ export default function App() {
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-8 lg:gap-10 text-sm font-medium text-[#1d1d1f]/80">
+          <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-[#1d1d1f]/80">
             <a href="#vehiculos" className="hover:text-[#0066cc] transition-colors">
-              Vehículos Compatibles
+              Vehículos
             </a>
             <a href="#tecnologia" className="hover:text-[#0066cc] transition-colors">
-              Equipos Europeos
+              Equipos 4G
             </a>
             <a href="#seguridad" className="hover:text-[#0066cc] transition-colors">
               Seguridad Activa
@@ -201,11 +244,11 @@ export default function App() {
             <a href="#calculadora" className="hover:text-[#0066cc] transition-colors">
               Calculadora
             </a>
-            <a href="#aplicaciones" className="hover:text-[#0066cc] transition-colors">
-              Apps Móviles
+            <a href="#socios" className="text-[#0066cc] font-semibold hover:text-[#0055b3] transition-colors">
+              Socios B2B
             </a>
             <a href="#preguntas" className="hover:text-[#0066cc] transition-colors">
-              Preguntas y Contacto
+              Contacto
             </a>
           </nav>
 
@@ -258,11 +301,11 @@ export default function App() {
                 Calculadora
               </a>
               <a
-                href="#aplicaciones"
+                href="#socios"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#1d1d1f]"
+                className="px-3.5 py-2.5 rounded-xl bg-[#0066cc]/10 text-[#0066cc] font-semibold"
               >
-                Apps Móviles
+                Socios B2B
               </a>
               <a
                 href="#preguntas"
@@ -285,19 +328,20 @@ export default function App() {
           <div className="lg:col-span-5 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f7] border border-black/[0.06] text-xs font-medium text-[#1d1d1f]">
               <span className="w-2 h-2 rounded-full bg-[#0066cc]" />
-              <span>Ingeniería GPS Europea 4G LTE • 5 Capas de Seguridad Activa</span>
+              <span>Ingeniería GPS Europea 4G • Apagado de Motor + 6 Capas Activas</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-tight text-[#1d1d1f] leading-[1.06]">
-              Rastreo satelital de alta precisión.{' '}
+              Rastreo satelital y apagado de motor.{' '}
               <span className="text-[#0066cc]">Para todo vehículo.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-[#6e6e73] leading-relaxed">
-              Con <strong className="text-[#1d1d1f]">Modo Resguardo 20 m + Anti-Jammer</strong>,{' '}
-              <strong className="text-[#1d1d1f]">Detección de Choques y Caídas</strong>,{' '}
-              <strong className="text-[#1d1d1f]">Sabotaje de Batería</strong> y{' '}
-              <strong className="text-[#1d1d1f]">Botón Físico SOS</strong>. Desde autos, camionetas
+              Con <strong className="text-[#1d1d1f]">Apagado y Bloqueo Remoto de Motor</strong>,{' '}
+              <strong className="text-[#1d1d1f]">Anti-Jammer 24/7 automático</strong>,{' '}
+              <strong className="text-[#1d1d1f]">Modo Resguardo 20 m individual</strong>,{' '}
+              <strong className="text-[#1d1d1f]">Choque/Caída</strong> y{' '}
+              <strong className="text-[#1d1d1f]">Sabotaje de Batería</strong>. Desde autos, camionetas
               y motos hasta minivanes Mercedes-Benz, Renault y camiones 24V.
             </p>
 
@@ -631,8 +675,8 @@ export default function App() {
                           title: `${hw.modelTitle} (${hw.referenceCode})`,
                           priceLabel:
                             hw.id === 'fmc920'
-                              ? `Plan Personal — ${formatPEN(personalPlan?.firstYearTotal || 889)} (1er Año Completo)`
-                              : `Seguridad Plus ${formatPEN(plusPlan?.firstYearTotal || 1039)} o Empresarial ${formatPEN(empPlan?.firstYearTotal || 1189)}`,
+                              ? `Personal ${formatPEN(personalPlan?.firstYearTotal || 799)} o Seguridad Plus + Corte Motor ${formatPEN(plusPlan?.firstYearTotal || 969)}`
+                              : `Empresarial / Flotas + Corte + SOS — ${formatPEN(empPlan?.firstYearTotal || 1169)}`,
                           defaultVehicle: hw.idealFor,
                         });
                       }}
@@ -727,32 +771,46 @@ export default function App() {
                 <span>Protección Inteligente 24/7</span>
               </div>
               <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-                5 alertas inteligentes que cuidan tu vehículo y a tu familia.
+                6 capas inteligentes que protegen tu vehículo y a tu familia.
               </h2>
               <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
-                No es solo un punto en el mapa. CopAI GPS combina sensores europeos de impacto,
-                inclinación y corte eléctrico con vigilancia Anti-Jammer y notificaciones Push que
-                suenan incluso con tu celular bloqueado.
+                No es solo un punto en el mapa. CopAI GPS combina Apagado Remoto de Motor seguro,
+                vigilancia Anti-Jammer 24/7 automática, sensores europeos de impacto/inclinación y
+                notificaciones Push que suenan incluso con tu celular bloqueado.
               </p>
             </div>
             <a
               href="#planes"
               className="self-start lg:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0B0F17] hover:bg-slate-200 text-xs sm:text-sm font-bold transition-all shrink-0"
             >
-              <span>Ver planes desde S/ 889</span>
+              <span>Ver planes desde S/ 799</span>
               <ChevronRight className="w-4 h-4" />
             </a>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {SECURITY_LAYERS.map((layer) => {
               const styleMap = {
+                emerald: {
+                  Icon: Power,
+                  bg: 'linear-gradient(155deg, rgba(16, 185, 129, 0.25) 0%, rgba(19, 24, 36, 0.96) 65%)',
+                  border: 'border-emerald-400/45',
+                  iconCls: 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40',
+                  badgeCls: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30',
+                },
                 violet: {
                   Icon: Shield,
                   bg: 'linear-gradient(155deg, rgba(139, 92, 246, 0.24) 0%, rgba(19, 24, 36, 0.96) 65%)',
                   border: 'border-violet-400/40',
                   iconCls: 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-400/40',
                   badgeCls: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
+                },
+                indigo: {
+                  Icon: ShieldCheck,
+                  bg: 'linear-gradient(155deg, rgba(99, 102, 241, 0.24) 0%, rgba(19, 24, 36, 0.96) 65%)',
+                  border: 'border-indigo-400/40',
+                  iconCls: 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/40',
+                  badgeCls: 'text-indigo-300 bg-indigo-500/15 border-indigo-400/30',
                 },
                 fuchsia: {
                   Icon: AlertOctagon,
@@ -774,13 +832,6 @@ export default function App() {
                   border: 'border-red-400/45',
                   iconCls: 'bg-red-500/20 text-red-300 ring-1 ring-red-400/40',
                   badgeCls: 'text-red-300 bg-red-500/15 border-red-400/30',
-                },
-                amber: {
-                  Icon: Gauge,
-                  bg: 'linear-gradient(155deg, rgba(234, 179, 8, 0.22) 0%, rgba(19, 24, 36, 0.96) 65%)',
-                  border: 'border-amber-400/40',
-                  iconCls: 'bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40',
-                  badgeCls: 'text-amber-300 bg-amber-400/15 border-amber-400/30',
                 },
               };
               const st = styleMap[layer.accent] || styleMap.violet;
@@ -923,6 +974,11 @@ export default function App() {
 
                   {/* Botones de Cotización del Producto (Modal Interactivo, WhatsApp y Correo) */}
                   <div className="mt-7 pt-5 border-t border-black/[0.06]">
+                    {plan.optionalExtraNote && (
+                      <div className="mb-3 px-3 py-2 rounded-xl bg-[#0066cc]/[0.06] border border-[#0066cc]/15 text-[11px] font-medium text-[#1d1d1f]">
+                        {plan.optionalExtraNote}
+                      </div>
+                    )}
                     <p className="text-[11px] text-[#6e6e73] leading-relaxed mb-4">
                       {plan.multiVehicleNote}
                     </p>
@@ -1154,6 +1210,37 @@ export default function App() {
                     <span>10–30+ (Flota)</span>
                   </div>
                 </div>
+
+                {/* Paso 4: Extra Opcional Botón Físico SOS */}
+                <div className="p-4 rounded-2xl bg-white border border-black/[0.08] flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-bold text-[#1d1d1f]">
+                      4. Botón Físico de Pánico SOS en cabina
+                    </p>
+                    <p className="text-[11px] text-[#6e6e73] mt-0.5">
+                      {activePlan.includesSosButton
+                        ? 'Ya viene incluido sin costo adicional en el Plan Empresarial.'
+                        : `Opcional: +${formatPEN(SOS_EXTRA_PRICE)} pago único por vehículo (no sube la renovación anual).`}
+                    </p>
+                  </div>
+                  {activePlan.includesSosButton ? (
+                    <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">
+                      Incluido
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setIncludeSosExtra((v) => !v)}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer shrink-0 border ${
+                        includeSosExtra
+                          ? 'bg-[#0066cc] text-white border-[#0066cc]'
+                          : 'bg-[#f5f5f7] text-[#1d1d1f] border-black/10 hover:bg-[#e8e8ed]'
+                      }`}
+                    >
+                      {includeSosExtra ? '✓ Agregado (+S/ 79)' : '+ Agregar SOS'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Tarjeta de Resultado y Envío Dual (WhatsApp + industriascopai@gmail.com) */}
@@ -1180,6 +1267,12 @@ export default function App() {
                       {formatPEN(calculation.equipmentTotal)}
                     </dd>
                   </div>
+                  {calculation.sosApplies && (
+                    <div className="flex items-center justify-between text-xs text-[#0066cc]">
+                      <dt>Incluye extra Botón Físico SOS ({calculation.count}× S/ {SOS_EXTRA_PRICE}):</dt>
+                      <dd className="font-semibold">+{formatPEN(calculation.sosExtraTotal)}</dd>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <dt className="text-[#6e6e73]">Servicio Anual 1er Año (SIM 4G + App):</dt>
                     <dd className="font-semibold text-[#1d1d1f]">
@@ -1226,6 +1319,256 @@ export default function App() {
       </section>
 
       {/* =====================================================================
+          6B. PROGRAMA SOCIOS DISTRIBUIDORES B2B (MARCA PROPIA SIN MENSUALIDAD FIJA)
+      ====================================================================== */}
+      <section
+        id="socios"
+        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#0B0F17] text-white border-t border-white/10"
+      >
+        <div className="w-full">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-semibold uppercase tracking-widest text-sky-300">
+                <Store className="w-3.5 h-3.5" />
+                <span>{DISTRIBUTOR_PROGRAM.badge}</span>
+              </div>
+              <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                {DISTRIBUTOR_PROGRAM.title}
+              </h2>
+              <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
+                {DISTRIBUTOR_PROGRAM.subtitle}
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-200 shrink-0">
+              <PackageCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>
+                Activación de Panel <strong className="text-white">GRATIS</strong> al iniciar con{' '}
+                <strong className="text-white">{DISTRIBUTOR_PROGRAM.freeActivationPackUnits} equipos</strong>
+              </span>
+            </div>
+          </div>
+
+          {/* 4 Pilares de Confianza */}
+          <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {DISTRIBUTOR_PROGRAM.benefits.map((b) => (
+              <div
+                key={b.title}
+                className="rounded-2xl bg-white/[0.04] border border-white/10 p-5 space-y-2"
+              >
+                <div className="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center">
+                  <Check className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm sm:text-base font-bold text-white">{b.title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{b.description}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Tarifario Transparente + Simulador de Ganancias para el Socio */}
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Columna Izquierda: Equipos al por mayor + Tarifa Plataforma/SIM */}
+            <div className="lg:col-span-7 space-y-5">
+              {/* Equipos pre-configurados */}
+              <div className="rounded-3xl bg-white/[0.05] border border-white/10 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                      1. Equipos GPS Pre-configurados (Con SIM 4G Activa)
+                    </span>
+                    <h3 className="text-lg font-bold text-white mt-0.5">
+                      Listos en tu Stock GPS — tú solo instalas y vendes
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/10 text-slate-200">
+                    Envío a todo el Perú
+                  </span>
+                </div>
+
+                <div className="mt-4 divide-y divide-white/10">
+                  {DISTRIBUTOR_PROGRAM.hardwareWholesale.map((hw) => (
+                    <div
+                      key={hw.id}
+                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-white">{hw.name}</p>
+                        <p className="text-xs text-slate-400">{hw.spec}</p>
+                      </div>
+                      <div className="sm:text-right shrink-0">
+                        <span className="text-lg font-extrabold text-white">
+                          {formatPEN(hw.unitPrice)}
+                        </span>
+                        {hw.bulkPrice ? (
+                          <span className="block text-[11px] font-semibold text-emerald-400">
+                            {formatPEN(hw.bulkPrice)} c/u ({hw.bulkNote})
+                          </span>
+                        ) : (
+                          <span className="block text-[11px] text-slate-400">{hw.bulkNote}</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Tarifas Plataforma + SIM por vehículo activo */}
+              <div className="rounded-3xl bg-white/[0.05] border border-white/10 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                      2. Plataforma Cloud + SIM 4G por Vehículo Activo
+                    </span>
+                    <h3 className="text-lg font-bold text-white mt-0.5">
+                      Sin cuota fija mensual • Crece a tu propio ritmo
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-semibold text-slate-300">
+                    Activación única: {formatPEN(DISTRIBUTOR_PROGRAM.activationFee)} (o Gratis con 5 GPS)
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {DISTRIBUTOR_PROGRAM.platformTiers.map((tier) => (
+                    <div
+                      key={tier.range}
+                      className={`rounded-2xl p-4 border ${
+                        tier.highlight
+                          ? 'bg-sky-500/15 border-sky-400/50'
+                          : 'bg-white/[0.03] border-white/10'
+                      }`}
+                    >
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                        {tier.badge}
+                      </span>
+                      <p className="text-xs font-semibold text-slate-200 mt-1">{tier.range}</p>
+                      <div className="mt-3 flex items-baseline gap-1">
+                        <span className="text-2xl font-extrabold text-white">
+                          {formatPEN(tier.monthlyPrice)}
+                        </span>
+                        <span className="text-[11px] text-slate-400">/ mes c/u</span>
+                      </div>
+                      <p className="mt-1 text-[11px] font-semibold text-emerald-400">
+                        O {formatPEN(tier.annualPrice)} / año adelantado
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Columna Derecha: Simulador Interactivo de Ganancias para el Socio */}
+            <div className="lg:col-span-5 rounded-3xl bg-gradient-to-b from-slate-900 to-[#111827] border border-sky-400/35 p-6 sm:p-8 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                  <TrendingUp className="w-4 h-4" />
+                  <span>Simulador de Rentabilidad para Socios</span>
+                </div>
+                <h3 className="mt-1.5 text-xl sm:text-2xl font-bold text-white">
+                  Calcula cuánto puedes ganar con tu propia marca
+                </h3>
+                <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
+                  Referencia: vendiendo el 1er año con corte de motor a{' '}
+                  <strong className="text-white">
+                    {formatPEN(DISTRIBUTOR_PROGRAM.profitDefaults.sampleSellingFirstYear)}
+                  </strong>{' '}
+                  y renovaciones a{' '}
+                  <strong className="text-white">
+                    {formatPEN(DISTRIBUTOR_PROGRAM.profitDefaults.sampleRenewalPrice)}/año
+                  </strong>{' '}
+                  (incluye costo estimado de electricista).
+                </p>
+
+                <div className="mt-5">
+                  <div className="flex items-center justify-between text-xs mb-2">
+                    <span className="text-slate-300 font-semibold">Vehículos en tu cartera:</span>
+                    <span className="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 font-extrabold">
+                      {partnerProjection.units}{' '}
+                      {partnerProjection.units === 1 ? 'vehículo' : 'vehículos'}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={60}
+                    value={partnerUnits}
+                    onChange={(e) => setPartnerUnits(Number(e.target.value))}
+                    className="w-full accent-sky-400 cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1 carro</span>
+                    <span>5 (Panel Gratis)</span>
+                    <span>25 carros</span>
+                    <span>60 carros</span>
+                  </div>
+                </div>
+
+                <div className="mt-6 space-y-3">
+                  <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
+                    <span className="text-[11px] text-slate-300 block">
+                      Tu ganancia neta estimada Año 1 ({partnerProjection.units}×{' '}
+                      {formatPEN(partnerProjection.unitProfitYear1)} aprox.):
+                    </span>
+                    <span className="text-3xl font-extrabold text-emerald-400 block mt-0.5">
+                      {formatPEN(partnerProjection.totalProfitYear1)}
+                    </span>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                    <span className="text-[11px] text-slate-300 block">
+                      Tu ingreso recurrente estimado desde el 2do año (renovaciones):
+                    </span>
+                    <span className="text-2xl font-extrabold text-sky-300 block mt-0.5">
+                      {formatPEN(partnerProjection.totalProfitYear2)} / año
+                    </span>
+                  </div>
+
+                  <div className="text-[11px] text-slate-400 flex items-center justify-between px-1">
+                    <span>
+                      Activación de panel:{' '}
+                      <strong className={partnerProjection.freeActivation ? 'text-emerald-400' : 'text-white'}>
+                        {partnerProjection.freeActivation
+                          ? 'GRATIS (Pack ≥ 5 GPS)'
+                          : `${formatPEN(DISTRIBUTOR_PROGRAM.activationFee)} pago único`}
+                      </strong>
+                    </span>
+                    <span>Tarifa GPS: {formatPEN(partnerProjection.hwUnit)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-2.5">
+                <a
+                  href={buildWhatsAppUrl(
+                    [
+                      `Hola ${BRAND_CONFIG.companyName}, me interesa el Programa de Socios Distribuidores B2B:`,
+                      `• Cartera inicial estimada: ${partnerProjection.units} vehículos`,
+                      `• Quiero información sobre el panel con mi marca y el pack de equipos Teltonika 4G pre-configurados.`,
+                    ].join('\n')
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 px-5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Quiero ser Socio Distribuidor</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    'Solicitud Programa Socios Distribuidores B2B — CopAI GPS',
+                    `Hola ${BRAND_CONFIG.companyName}, deseo recibir información formal del Programa Socios Distribuidores B2B para iniciar con aproximadamente ${partnerProjection.units} vehículos.`
+                  )}
+                  className="w-full py-3 px-5 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all"
+                >
+                  <Mail className="w-4 h-4 text-sky-300" />
+                  <span>Solicitar Dossier por Correo</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
           7. APLICACIONES MÓVILES Y CAPACIDADES (A PANTALLA COMPLETA)
       ====================================================================== */}
       <section
@@ -1249,9 +1592,9 @@ export default function App() {
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {PLATFORM_CAPABILITIES.map((cap, idx) => {
               const icons = [
+                Power,
                 Shield,
                 AlertOctagon,
-                BellRing,
                 Navigation,
                 Users,
                 FileSpreadsheet,
@@ -1432,6 +1775,9 @@ export default function App() {
             </a>
             <a href="#calculadora" className="hover:text-[#1d1d1f]">
               Calculadora
+            </a>
+            <a href="#socios" className="hover:text-[#1d1d1f] font-semibold text-[#0066cc]">
+              Socios B2B
             </a>
             <a href={`mailto:${BRAND_CONFIG.contactEmail}`} className="text-[#0066cc] hover:underline">
               {BRAND_CONFIG.contactEmail}

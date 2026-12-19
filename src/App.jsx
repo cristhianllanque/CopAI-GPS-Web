@@ -5,44 +5,51 @@ import {
   ChevronRight,
   ChevronDown,
   Users,
-  Navigation,
   BellRing,
   FileSpreadsheet,
-  Signal,
   MessageCircle,
   Mail,
   Menu,
   X,
   ZoomIn,
-  Clock,
   Globe,
   ShieldCheck,
   Shield,
   ShieldAlert,
   AlertOctagon,
   Unplug,
-  Gauge,
   Cpu,
-  SlidersHorizontal,
   Sparkles,
   Power,
   Store,
-  TrendingUp,
   PackageCheck,
+  Building2,
+  Briefcase,
+  Award,
+  Layers,
+  MapPin,
 } from 'lucide-react';
 import {
   BRAND_CONFIG,
-  SOS_EXTRA_PRICE,
   SECURITY_LAYERS,
   VEHICLE_CATEGORIES,
   PRICING_PLANS,
   DISTRIBUTOR_PROGRAM,
+  ENTERPRISE_ADDON_SERVICES,
   EUROPEAN_HARDWARE,
   PLATFORM_CAPABILITIES,
   FAQ_ITEMS,
   buildWhatsAppUrl,
   buildMailtoUrl,
 } from './config/catalogConfig';
+import {
+  SatelliteEcosystemDiagram,
+  VehicleShieldBlueprint,
+  SafeImmobilizerDiagram,
+  DistributorPeruFlowIllustration,
+  PlatformDevicesMockup,
+} from './components/TechIllustrations';
+import DistributorCalculator from './components/DistributorCalculator';
 
 function formatPEN(amount) {
   return `S/ ${Number(amount).toLocaleString('es-PE')}`;
@@ -51,39 +58,35 @@ function formatPEN(amount) {
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Selector interactivo del Hero (escenario principal a pantalla completa)
+  // Hero interactivo por categoría vehicular
   const [heroVehicleIndex, setHeroVehicleIndex] = useState(0);
 
-  // Filtro interactivo de la galería de vehículos
+  // Filtro de galería de vehículos
   const [activeVehicleFilter, setActiveVehicleFilter] = useState('todos');
 
-  // Pestaña activa en cada tarjeta de hardware europeo
+  // Pestaña en sección de hardware Teltonika
   const [hardwareTab, setHardwareTab] = useState('especificaciones');
 
-  // Calculadora interactiva
+  // Cotizador rápido B2C (Clientes Finales)
   const [selectedPlanId, setSelectedPlanId] = useState('seguridad_plus');
   const [vehicleCount, setVehicleCount] = useState(1);
-  const [includeSosExtra, setIncludeSosExtra] = useState(false);
   const [selectedVehicleType, setSelectedVehicleType] = useState('Camioneta / Auto Particular');
-
-  // Simulador interactivo de rentabilidad para Socios Distribuidores B2B
-  const [partnerUnits, setPartnerUnits] = useState(10);
 
   // Acordeón FAQ
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
-  // Lightbox para ampliar imagen de hardware
+  // Lightbox de hardware
   const [lightboxImage, setLightboxImage] = useState(null);
 
-  // Modal interactivo de cotización de producto (WhatsApp + Correo industriascopai@gmail.com)
+  // Modal interactivo de cotización
   const [quoteModalProduct, setQuoteModalProduct] = useState(null);
   const [modalCustomerName, setModalCustomerName] = useState('');
-  const [modalCustomerPhone, setModalCustomerPhone] = useState('');
   const [modalVehicleDetails, setModalVehicleDetails] = useState('');
   const [modalUnitsCount, setModalUnitsCount] = useState(1);
 
-  // Formulario rápido de la sección final de contacto
+  // Formulario rápido de contacto
   const [quoteName, setQuoteName] = useState('');
+  const [quoteType, setQuoteType] = useState('Cliente Final (B2C)');
   const [quoteVehicleDesc, setQuoteVehicleDesc] = useState('');
   const [quoteCity, setQuoteCity] = useState('');
 
@@ -98,84 +101,26 @@ export default function App() {
     return PRICING_PLANS.find((p) => p.id === selectedPlanId) || PRICING_PLANS[1];
   }, [selectedPlanId]);
 
-  const calculation = useMemo(() => {
+  const b2cCalc = useMemo(() => {
     const count = Math.max(1, Math.min(100, Number(vehicleCount) || 1));
-    const sosApplies = !activePlan.includesSosButton && includeSosExtra;
-    const sosExtraTotal = sosApplies ? SOS_EXTRA_PRICE * count : 0;
-    const equipmentTotal = activePlan.equipmentAndInstallPrice * count + sosExtraTotal;
-    const annualServiceTotal = activePlan.annualServicePrice * count;
-    const firstYearTotal = activePlan.firstYearTotal * count + sosExtraTotal;
-    const renewalAnnualTotal = activePlan.renewalAnnualPrice * count;
     return {
       count,
-      sosApplies,
-      sosExtraTotal,
-      equipmentTotal,
-      annualServiceTotal,
-      firstYearTotal,
-      renewalAnnualTotal,
+      firstYearTotal: activePlan.firstYearTotal * count,
+      renewalAnnualTotal: activePlan.renewalAnnualPrice * count,
     };
-  }, [activePlan, vehicleCount, includeSosExtra]);
+  }, [activePlan, vehicleCount]);
 
-  const partnerProjection = useMemo(() => {
-    const units = Math.max(1, Math.min(100, Number(partnerUnits) || 10));
-    const hwUnit = units >= 5 ? 240 : 250;
-    const annualPlatform = units >= 51 ? 145 : units >= 21 ? 165 : 190;
-    const { sampleSellingFirstYear, sampleRenewalPrice, estimatedElectricianCost, relayCost } =
-      DISTRIBUTOR_PROGRAM.profitDefaults;
-    const unitCostYear1 = hwUnit + relayCost + annualPlatform + estimatedElectricianCost;
-    const unitProfitYear1 = sampleSellingFirstYear - unitCostYear1;
-    const unitProfitYear2 = sampleRenewalPrice - annualPlatform;
-    return {
-      units,
-      hwUnit,
-      annualPlatform,
-      freeActivation: units >= DISTRIBUTOR_PROGRAM.freeActivationPackUnits,
-      unitCostYear1,
-      unitProfitYear1,
-      totalProfitYear1: unitProfitYear1 * units,
-      unitProfitYear2,
-      totalProfitYear2: unitProfitYear2 * units,
-    };
-  }, [partnerUnits]);
-
-  const calculatorSummaryText = useMemo(() => {
+  const b2cSummaryText = useMemo(() => {
     return [
-      `Hola ${BRAND_CONFIG.companyName}, deseo cotizar el servicio ${activePlan.name}:`,
+      `Hola ${BRAND_CONFIG.companyName}, deseo cotizar el plan ${activePlan.name} (${activePlan.hardwareModel}):`,
       `• Tipo de vehículo: ${selectedVehicleType}`,
-      `• Cantidad de unidades: ${calculation.count} ${calculation.count === 1 ? 'vehículo' : 'vehículos'}`,
-      calculation.sosApplies
-        ? `• Extra Botón Físico SOS: +${formatPEN(calculation.sosExtraTotal)} (${formatPEN(SOS_EXTRA_PRICE)}/vehículo)`
-        : activePlan.includesSosButton
-        ? `• Botón Físico SOS: Incluido en el plan`
-        : null,
-      `• Equipo Europeo 4G + Instalación: ${formatPEN(calculation.equipmentTotal)}`,
-      `• Servicio Anual (SIM 4G + Plataforma): ${formatPEN(calculation.annualServiceTotal)}`,
-      `• Total Primer Año: ${formatPEN(calculation.firstYearTotal)}`,
-      `• Renovación desde 2do año: ${formatPEN(calculation.renewalAnnualTotal)}/año`,
+      `• Cantidad de unidades: ${b2cCalc.count} ${b2cCalc.count === 1 ? 'vehículo' : 'vehículos'}`,
+      `• Precio inicial (12 meses incluidos): ${formatPEN(b2cCalc.firstYearTotal)} (${formatPEN(activePlan.firstYearTotal)} c/u)`,
+      `• Renovación anual desde 2do año: ${formatPEN(b2cCalc.renewalAnnualTotal)}/año (${formatPEN(activePlan.renewalAnnualPrice)} c/u)`,
       `Quedo atento(a) para coordinar disponibilidad e instalación.`,
-    ]
-      .filter(Boolean)
-      .join('\n');
-  }, [activePlan, selectedVehicleType, calculation]);
+    ].join('\n');
+  }, [activePlan, selectedVehicleType, b2cCalc]);
 
-  const calculatorWhatsAppLink = useMemo(
-    () => buildWhatsAppUrl(calculatorSummaryText),
-    [calculatorSummaryText]
-  );
-
-  const calculatorEmailLink = useMemo(
-    () =>
-      buildMailtoUrl(
-        `Cotización CopAI GPS — ${activePlan.name} (${calculation.count} ${
-          calculation.count === 1 ? 'vehículo' : 'vehículos'
-        })`,
-        calculatorSummaryText
-      ),
-    [activePlan, calculation.count, calculatorSummaryText]
-  );
-
-  // Abrir modal interactivo cuando el usuario hace clic en "Cotizar" sobre un producto/vehículo/plan
   const openProductQuoteModal = (item) => {
     setQuoteModalProduct(item);
     setModalVehicleDetails(item.defaultVehicle || '');
@@ -185,13 +130,12 @@ export default function App() {
   const buildModalQuoteText = () => {
     if (!quoteModalProduct) return '';
     return [
-      `Hola ${BRAND_CONFIG.companyName}, deseo cotizar el siguiente producto del catálogo web:`,
-      `• Producto / Plan: ${quoteModalProduct.title}`,
-      quoteModalProduct.priceLabel ? `• Precio de referencia: ${quoteModalProduct.priceLabel}` : null,
-      `• Cantidad de unidades: ${modalUnitsCount}`,
+      `Hola ${BRAND_CONFIG.companyName}, deseo solicitar información y cotización:`,
+      `• Producto / Servicio: ${quoteModalProduct.title}`,
+      quoteModalProduct.priceLabel ? `• Referencia: ${quoteModalProduct.priceLabel}` : null,
+      `• Cantidad estimada: ${modalUnitsCount}`,
       modalCustomerName ? `• Nombre / Empresa: ${modalCustomerName}` : null,
-      modalCustomerPhone ? `• Teléfono de contacto: ${modalCustomerPhone}` : null,
-      modalVehicleDetails ? `• Vehículo(s): ${modalVehicleDetails}` : null,
+      modalVehicleDetails ? `• Detalle / Vehículo(s): ${modalVehicleDetails}` : null,
     ]
       .filter(Boolean)
       .join('\n');
@@ -199,156 +143,138 @@ export default function App() {
 
   const buildDirectContactText = () => {
     return [
-      `Hola ${BRAND_CONFIG.companyName}, solicito información y cotización de GPS 4G:`,
+      `Hola ${BRAND_CONFIG.companyName}, solicito información comercial de CopAI GPS:`,
+      `• Perfil: ${quoteType}`,
       quoteName ? `• Nombre / Empresa: ${quoteName}` : null,
-      quoteVehicleDesc ? `• Vehículo(s): ${quoteVehicleDesc}` : null,
-      quoteCity ? `• Ciudad / Zona: ${quoteCity}` : null,
-      `• Plan de interés: ${activePlan.name}`,
+      quoteVehicleDesc ? `• Vehículo(s) o volumen de kits: ${quoteVehicleDesc}` : null,
+      quoteCity ? `• Ciudad / Región: ${quoteCity}` : null,
     ]
       .filter(Boolean)
       .join('\n');
   };
 
+  const navLinks = [
+    { href: '#vehiculos', label: 'Vehículos' },
+    { href: '#tecnologia', label: 'Equipos 4G' },
+    { href: '#seguridad', label: 'Seguridad' },
+    { href: '#planes', label: 'Planes B2C' },
+    { href: '#servicios', label: 'Empresas' },
+    { href: '#socios', label: 'Socios B2B', highlight: true },
+    { href: '#calculadora-b2b', label: 'Rentabilidad' },
+    { href: '#contacto', label: 'Contacto' },
+  ];
+
   return (
     <div className="min-h-screen w-full bg-white text-[#1d1d1f] overflow-x-hidden">
       {/* =====================================================================
-          1. BARRA DE NAVEGACIÓN ULTRA LIMPIA A PANTALLA COMPLETA
-             (Sin "Iniciar Sesión" ni botones intrusivos arriba)
+          1. BARRA DE NAVEGACIÓN MINIMALISTA ESTILO APPLE
       ====================================================================== */}
-      <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-black/[0.07]">
-        <div className="w-full px-4 sm:px-8 lg:px-14 xl:px-20 h-16 flex items-center justify-between">
-          <a href="#" className="flex items-center gap-3">
+      <header className="sticky top-0 z-40 w-full bg-white/88 backdrop-blur-xl border-b border-black/[0.07]">
+        <div className="w-full px-4 sm:px-8 lg:px-14 xl:px-20 h-16 flex items-center justify-between gap-4">
+          <a href="#" className="flex items-center gap-3 shrink-0">
             <img
               src="/images/logo-copai.png"
-              alt="Industrias CopAI GPS"
+              alt="Industrias CopAI — CopAI GPS"
               className="h-9 w-auto object-contain"
             />
             <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-widest text-[#0066cc] bg-[#0066cc]/[0.08] px-2.5 py-1 rounded-full">
-              Catálogo Oficial 4G
+              Perú · 4G LTE
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-[#1d1d1f]/80">
-            <a href="#vehiculos" className="hover:text-[#0066cc] transition-colors">
-              Vehículos
-            </a>
-            <a href="#tecnologia" className="hover:text-[#0066cc] transition-colors">
-              Equipos 4G
-            </a>
-            <a href="#seguridad" className="hover:text-[#0066cc] transition-colors">
-              Seguridad Activa
-            </a>
-            <a href="#planes" className="hover:text-[#0066cc] transition-colors">
-              Planes y Precios
-            </a>
-            <a href="#calculadora" className="hover:text-[#0066cc] transition-colors">
-              Calculadora
-            </a>
-            <a href="#socios" className="text-[#0066cc] font-semibold hover:text-[#0055b3] transition-colors">
-              Socios B2B
-            </a>
-            <a href="#preguntas" className="hover:text-[#0066cc] transition-colors">
-              Contacto
-            </a>
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-7 text-[13px] font-medium text-[#1d1d1f]/80">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={
+                  link.highlight
+                    ? 'text-[#0066cc] font-semibold hover:text-[#0055b3] transition-colors'
+                    : 'hover:text-[#0066cc] transition-colors'
+                }
+              >
+                {link.label}
+              </a>
+            ))}
           </nav>
 
-          {/* Indicador informativo limpio a la derecha (sin botón de login ni cotizar intrusivo) */}
-          <div className="hidden xl:flex items-center gap-2 text-xs text-[#6e6e73]">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Cobertura Nacional 4G • 12V / 24V</span>
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            <a
+              href="#socios"
+              className="px-4 py-2 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-xs font-semibold transition-all"
+            >
+              Ser Distribuidor
+            </a>
+            <a
+              href="#planes"
+              className="px-4 py-2 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold transition-all"
+            >
+              Ver Planes
+            </a>
           </div>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-[#1d1d1f] hover:bg-[#f5f5f7]"
+            className="lg:hidden p-2 rounded-xl text-[#1d1d1f] hover:bg-[#f5f5f7]"
             aria-label="Abrir menú"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
 
-        {/* Menú móvil limpio */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-black/10 px-4 pt-3 pb-5 space-y-2">
+          <div className="lg:hidden bg-white border-b border-black/10 px-4 pt-3 pb-5">
             <div className="grid grid-cols-2 gap-2 text-sm font-medium">
-              <a
-                href="#vehiculos"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#1d1d1f]"
-              >
-                Vehículos
-              </a>
-              <a
-                href="#tecnologia"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#1d1d1f]"
-              >
-                Equipos Europeos
-              </a>
-              <a
-                href="#planes"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#1d1d1f]"
-              >
-                Planes y Precios
-              </a>
-              <a
-                href="#calculadora"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#1d1d1f]"
-              >
-                Calculadora
-              </a>
-              <a
-                href="#socios"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl bg-[#0066cc]/10 text-[#0066cc] font-semibold"
-              >
-                Socios B2B
-              </a>
-              <a
-                href="#preguntas"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#1d1d1f]"
-              >
-                Contacto
-              </a>
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-3.5 py-2.5 rounded-xl ${
+                    link.highlight
+                      ? 'bg-[#0066cc]/10 text-[#0066cc] font-semibold'
+                      : 'bg-[#f5f5f7] text-[#1d1d1f]'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              ))}
             </div>
           </div>
         )}
       </header>
 
       {/* =====================================================================
-          2. HERO INTERACTIVO A PANTALLA COMPLETA (FULL-WIDTH APPLE / TESLA)
+          2. HERO MINIMALISTA APPLE / TESLA + ARQUITECTURA DIBUJADA
       ====================================================================== */}
-      <section className="w-full pt-8 pb-16 sm:pt-12 sm:pb-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
-          {/* Columna Izquierda: Mensaje Claro + Selector Interactivo de Vehículos */}
+      <section className="w-full pt-10 pb-16 sm:pt-14 sm:pb-24 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-center">
+          {/* Columna Izquierda */}
           <div className="lg:col-span-5 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f7] border border-black/[0.06] text-xs font-medium text-[#1d1d1f]">
               <span className="w-2 h-2 rounded-full bg-[#0066cc]" />
-              <span>Ingeniería GPS Europea 4G • Apagado de Motor + 6 Capas Activas</span>
+              <span>Industrias CopAI · Tecnología GPS Europea 4G en todo el Perú</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-tight text-[#1d1d1f] leading-[1.06]">
-              Rastreo satelital y apagado de motor.{' '}
-              <span className="text-[#0066cc]">Para todo vehículo.</span>
+            <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-tight text-[#1d1d1f] leading-[1.05]">
+              Precisión satelital.{' '}
+              <span className="text-[#0066cc]">Seguridad sin compromisos.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-[#6e6e73] leading-relaxed">
-              Con <strong className="text-[#1d1d1f]">Apagado y Bloqueo Remoto de Motor</strong>,{' '}
-              <strong className="text-[#1d1d1f]">Anti-Jammer 24/7 automático</strong>,{' '}
-              <strong className="text-[#1d1d1f]">Modo Resguardo 20 m individual</strong>,{' '}
-              <strong className="text-[#1d1d1f]">Choque/Caída</strong> y{' '}
-              <strong className="text-[#1d1d1f]">Sabotaje de Batería</strong>. Desde autos, camionetas
-              y motos hasta minivanes Mercedes-Benz, Renault y camiones 24V.
+              Equipos originales <strong className="text-[#1d1d1f]">Teltonika FMC920 y FMC130 4G</strong>,{' '}
+              <strong className="text-[#1d1d1f]">inmovilización remota segura</strong>,{' '}
+              <strong className="text-[#1d1d1f]">Anti-Jammer RF 24/7</strong> y{' '}
+              <strong className="text-[#1d1d1f]">Modo Resguardo 20 m</strong>. Soluciones integrales
+              para conductores, flotas corporativas y{' '}
+              <strong className="text-[#1d1d1f]">socios distribuidores a nivel nacional</strong>.
             </p>
 
-            {/* Selector Interactivo Rápido: El usuario hace clic y cambia la vista derecha en vivo */}
+            {/* Selector Interactivo Rápido de Categoría */}
             <div className="pt-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#6e6e73] mb-3">
-                Explora por tipo de unidad (clic para previsualizar):
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#6e6e73] mb-3">
+                Explora por tipo de vehículo:
               </p>
               <div className="flex flex-wrap gap-2">
                 {VEHICLE_CATEGORIES.map((cat, idx) => {
@@ -360,7 +286,7 @@ export default function App() {
                       onClick={() => setHeroVehicleIndex(idx)}
                       className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#0066cc] text-white shadow-xs'
+                          ? 'bg-[#1d1d1f] text-white shadow-xs'
                           : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e8e8ed]'
                       }`}
                     >
@@ -371,41 +297,42 @@ export default function App() {
               </div>
             </div>
 
-            {/* Acciones principales de navegación hacia precios y catálogo */}
+            {/* CTAs Claros B2C vs B2B */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
                 href="#planes"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-sm font-semibold transition-all"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-sm font-semibold transition-all shadow-xs"
               >
-                <span>Ver Planes y Precios</span>
+                <span>Ver Planes Clientes (desde S/ 899)</span>
                 <ChevronRight className="w-4 h-4" />
               </a>
               <a
-                href="#calculadora"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-sm font-medium transition-all"
+                href="#socios"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-sm font-semibold transition-all"
               >
-                <span>Calcular Presupuesto</span>
+                <Store className="w-4 h-4 text-[#0066cc]" />
+                <span>Programa Distribuidores B2B</span>
               </a>
             </div>
 
-            {/* Distintivos de Aplicaciones Disponibles */}
+            {/* Plataformas compatibles */}
             <div className="pt-4 border-t border-black/[0.07] grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] font-medium text-[#1d1d1f]">
+              <div className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-[#f5f5f7] font-medium text-[#1d1d1f]">
                 <Smartphone className="w-4 h-4 text-[#0066cc] shrink-0" />
-                <span>App en Google Play</span>
+                <span>App Google Play</span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] font-medium text-[#1d1d1f]">
+              <div className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-[#f5f5f7] font-medium text-[#1d1d1f]">
                 <Smartphone className="w-4 h-4 text-[#0066cc] shrink-0" />
-                <span>Web App iPhone (iOS)</span>
+                <span>Web App iPhone</span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] font-medium text-[#1d1d1f]">
+              <div className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-[#f5f5f7] font-medium text-[#1d1d1f]">
                 <Globe className="w-4 h-4 text-[#0066cc] shrink-0" />
                 <span>Consola Web 24/7</span>
               </div>
             </div>
           </div>
 
-          {/* Columna Derecha: Escenario Visual Interactivo a Pantalla Completa */}
+          {/* Columna Derecha: Showcase Interactivo */}
           <div className="lg:col-span-7">
             <div className="rounded-3xl bg-[#f5f5f7] border border-black/[0.07] overflow-hidden shadow-xs">
               <div className="relative aspect-[16/9] bg-white overflow-hidden">
@@ -416,7 +343,6 @@ export default function App() {
                   className="w-full h-full object-cover transition-all duration-500"
                 />
 
-                {/* Píldora superior de categoría y voltaje */}
                 <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
                   <span className="bg-white/95 backdrop-blur-md text-[#1d1d1f] text-xs font-bold px-3.5 py-1.5 rounded-full border border-black/10 shadow-2xs">
                     {activeHeroVehicle.badge}
@@ -426,7 +352,6 @@ export default function App() {
                   </span>
                 </div>
 
-                {/* Píldora inferior de telemetría en tiempo real */}
                 <div className="absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-black/10 flex flex-wrap items-center gap-3 text-xs shadow-sm">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="font-bold text-[#1d1d1f]">{activeHeroVehicle.title}</span>
@@ -437,12 +362,9 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Barra inferior interactiva del vehículo seleccionado con botón Cotizar */}
               <div className="p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white">
                 <div className="space-y-1 max-w-xl">
-                  <p className="text-xs font-semibold text-[#0066cc]">
-                    {activeHeroVehicle.subtitle}
-                  </p>
+                  <p className="text-xs font-semibold text-[#0066cc]">{activeHeroVehicle.subtitle}</p>
                   <p className="text-xs sm:text-sm text-[#6e6e73] leading-relaxed">
                     {activeHeroVehicle.description}
                   </p>
@@ -452,51 +374,55 @@ export default function App() {
                   type="button"
                   onClick={() =>
                     openProductQuoteModal({
-                      title: `GPS 4G para ${activeHeroVehicle.title}`,
+                      title: `CopAI GPS para ${activeHeroVehicle.title}`,
                       priceLabel: activeHeroVehicle.recommendedPlan,
                       defaultVehicle: activeHeroVehicle.examples[0] || activeHeroVehicle.title,
                     })
                   }
-                  className="shrink-0 px-6 py-3 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-xs"
+                  className="shrink-0 px-6 py-3 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
                 >
-                  Cotizar para este vehículo
+                  Solicitar información
                 </button>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Ilustración Técnica 1: Arquitectura Completa Dibujada */}
+        <div className="mt-12">
+          <SatelliteEcosystemDiagram />
+        </div>
       </section>
 
       {/* =====================================================================
-          3. CATÁLOGO COMPLETO DE VEHÍCULOS A PANTALLA COMPLETA (5 COLUMNAS EN XL)
+          3. CATÁLOGO UNIVERSAL DE VEHÍCULOS
       ====================================================================== */}
       <section
         id="vehiculos"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#f5f5f7] border-y border-black/[0.06]"
+        className="w-full py-16 sm:py-22 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#f5f5f7] border-y border-black/[0.06]"
       >
         <div className="w-full">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#0066cc]">
-                Catálogo Universal • 10V a 30V DC
+                Compatibilidad Vehicular • 10V a 30V DC
               </p>
               <h2 className="mt-1.5 text-3xl sm:text-4xl font-bold text-[#1d1d1f]">
-                Un sistema compatible con cada vehículo.
+                Diseñado para cada unidad y operación.
               </h2>
               <p className="mt-2 text-sm sm:text-base text-[#6e6e73] max-w-3xl">
-                Selecciona tu categoría para revisar las unidades compatibles y solicitar una
-                cotización directa a nuestro WhatsApp o correo oficial.
+                Desde vehículos personales y motos hasta minivanes de pasajeros, camiones de carga
+                pesada 24V y flotas corporativas en todo el Perú.
               </p>
             </div>
 
-            {/* Filtros interactivos */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               {[
                 { id: 'todos', label: 'Ver Todos (5)' },
                 { id: 'particulares', label: 'Autos y Camionetas' },
-                { id: 'multifamiliar', label: 'Multi-Vehículo Familiar' },
-                { id: 'minivanes', label: 'Minivanes Sprinter / Renault' },
-                { id: 'camiones', label: 'Camiones y Tráileres' },
+                { id: 'multifamiliar', label: 'Familiar' },
+                { id: 'minivanes', label: 'Minivanes' },
+                { id: 'camiones', label: 'Camiones 24V' },
                 { id: 'motos', label: 'Motos' },
               ].map((tab) => {
                 const active = activeVehicleFilter === tab.id;
@@ -518,7 +444,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Grilla a pantalla completa: ocupa todo el ancho disponible */}
           <div
             className={`mt-8 grid grid-cols-1 md:grid-cols-2 ${
               filteredVehicles.length >= 5
@@ -571,24 +496,25 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Pie de tarjeta con botón Cotizar producto */}
                 <div className="p-5 bg-[#fafafa] border-t border-black/[0.06] space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#6e6e73]">Recomendado:</span>
-                    <span className="font-semibold text-[#1d1d1f]">{item.recommendedPlan}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[#6e6e73] shrink-0">Sugerido:</span>
+                    <span className="font-semibold text-[#1d1d1f] text-right">
+                      {item.recommendedPlan}
+                    </span>
                   </div>
                   <button
                     type="button"
                     onClick={() =>
                       openProductQuoteModal({
-                        title: `Rastreo GPS 4G — ${item.title}`,
+                        title: `CopAI GPS — ${item.title}`,
                         priceLabel: item.recommendedPlan,
                         defaultVehicle: item.examples[0] || item.title,
                       })
                     }
-                    className="w-full py-2.5 px-4 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    <span>Cotizar este producto</span>
+                    <span>Cotizar para este vehículo</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -599,32 +525,31 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          4. EQUIPOS GPS DE ESTÁNDAR EUROPEO (INTERACTIVO + COTIZACIÓN DIRECTA)
+          4. HARDWARE EUROPEO TELTONIKA + ESQUEMA DE INMOVILIZACIÓN SEGURA
       ====================================================================== */}
       <section
         id="tecnologia"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white"
+        className="w-full py-16 sm:py-22 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white"
       >
         <div className="w-full">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#0066cc]">
-                Hardware Europeo Certificado • Lituania
+                Hardware Europeo Original • Teltonika Telematics (Lituania)
               </p>
               <h2 className="mt-1.5 text-3xl sm:text-4xl font-bold text-[#1d1d1f]">
-                Tecnología GPS europea con los estándares más altos.
+                Ingeniería europea. Cero improvisación.
               </h2>
               <p className="mt-2 text-sm sm:text-base text-[#6e6e73] max-w-3xl">
-                Terminales fabricados en Europa con soporte nativo para 12V y 24V, batería de
-                respaldo interna y memoria offline de 128 MB para rutas sin cobertura celular.
+                Trabajamos exclusivamente con terminales originales Teltonika 4G LTE con respaldo
+                eléctrico interno, soporte nativo 12V/24V y memoria offline para rutas en provincia.
               </p>
             </div>
 
-            {/* Selector interactivo de vista técnica */}
             <div className="inline-flex p-1 rounded-full bg-[#f5f5f7] border border-black/[0.06] self-start">
               {[
                 { id: 'especificaciones', label: 'Ficha Técnica' },
-                { id: 'beneficios', label: '¿Por qué Tecnología Europea?' },
+                { id: 'beneficios', label: '¿Por qué Teltonika 4G?' },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -643,194 +568,196 @@ export default function App() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {EUROPEAN_HARDWARE.map((hw) => (
-              <div
-                key={hw.id}
-                className="rounded-3xl bg-[#f5f5f7] border border-black/[0.07] overflow-hidden flex flex-col justify-between"
-              >
-                <div className="p-6 sm:p-8">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#0066cc] bg-white px-3.5 py-1 rounded-full border border-black/[0.06]">
-                      {hw.badge}
-                    </span>
-                    <span className="text-xs font-medium text-[#6e6e73]">{hw.origin}</span>
-                  </div>
-
-                  <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-2xl sm:text-3xl font-bold text-[#1d1d1f]">
-                        {hw.modelTitle}
-                      </h3>
-                      <p className="text-xs font-medium text-[#6e6e73] mt-0.5">
-                        {hw.referenceCode}
-                      </p>
+            {EUROPEAN_HARDWARE.map((hw) => {
+              const personalPlan = PRICING_PLANS.find((p) => p.id === 'personal');
+              const plusPlan = PRICING_PLANS.find((p) => p.id === 'seguridad_plus');
+              const empPlan = PRICING_PLANS.find((p) => p.id === 'empresarial');
+              return (
+                <div
+                  key={hw.id}
+                  className="rounded-3xl bg-[#f5f5f7] border border-black/[0.07] overflow-hidden flex flex-col justify-between"
+                >
+                  <div className="p-6 sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#0066cc] bg-white px-3.5 py-1 rounded-full border border-black/[0.06]">
+                        {hw.badge}
+                      </span>
+                      <span className="text-xs font-medium text-[#6e6e73]">{hw.origin}</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const personalPlan = PRICING_PLANS.find((p) => p.id === 'personal');
-                        const plusPlan = PRICING_PLANS.find((p) => p.id === 'seguridad_plus');
-                        const empPlan = PRICING_PLANS.find((p) => p.id === 'empresarial');
-                        openProductQuoteModal({
-                          title: `${hw.modelTitle} (${hw.referenceCode})`,
-                          priceLabel:
-                            hw.id === 'fmc920'
-                              ? `Personal ${formatPEN(personalPlan?.firstYearTotal || 799)} o Seguridad Plus + Corte Motor ${formatPEN(plusPlan?.firstYearTotal || 969)}`
-                              : `Empresarial / Flotas + Corte + SOS — ${formatPEN(empPlan?.firstYearTotal || 1169)}`,
-                          defaultVehicle: hw.idealFor,
-                        });
-                      }}
-                      className="self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs font-semibold transition-all cursor-pointer shrink-0"
+
+                    <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-2xl sm:text-3xl font-bold text-[#1d1d1f]">
+                          {hw.modelTitle}
+                        </h3>
+                        <p className="text-xs font-medium text-[#6e6e73] mt-0.5">
+                          {hw.referenceCode}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openProductQuoteModal({
+                            title: `${hw.modelTitle} (${hw.referenceCode})`,
+                            priceLabel:
+                              hw.id === 'fmc920'
+                                ? `Personal ${formatPEN(personalPlan.firstYearTotal)} · Seguridad Plus ${formatPEN(plusPlan.firstYearTotal)}`
+                                : `Empresarial ${formatPEN(empPlan.firstYearTotal)} (1er año completo)`,
+                            defaultVehicle: hw.idealFor,
+                          })
+                        }
+                        className="self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs font-semibold transition-all cursor-pointer shrink-0"
+                      >
+                        Cotizar equipo
+                      </button>
+                    </div>
+
+                    <div
+                      onClick={() => setLightboxImage(hw)}
+                      className="mt-6 relative rounded-2xl overflow-hidden bg-white border border-black/[0.06] cursor-zoom-in group"
                     >
-                      Cotizar este equipo
-                    </button>
-                  </div>
+                      <img
+                        src={hw.image}
+                        alt={hw.modelTitle}
+                        className="w-full h-auto object-contain max-h-[380px] mx-auto group-hover:scale-[1.01] transition-transform duration-300"
+                      />
+                      <button
+                        type="button"
+                        className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-md text-[#1d1d1f] text-xs font-medium px-3 py-1.5 rounded-full border border-black/10 inline-flex items-center gap-1.5 shadow-2xs"
+                      >
+                        <ZoomIn className="w-3.5 h-3.5 text-[#0066cc]" />
+                        <span>Ampliar</span>
+                      </button>
+                    </div>
 
-                  {/* Fotografía limpia del equipo con zoom */}
-                  <div
-                    onClick={() => setLightboxImage(hw)}
-                    className="mt-6 relative rounded-2xl overflow-hidden bg-white border border-black/[0.06] cursor-zoom-in group"
-                  >
-                    <img
-                      src={hw.image}
-                      alt={hw.modelTitle}
-                      className="w-full h-auto object-contain max-h-[390px] mx-auto group-hover:scale-[1.01] transition-transform duration-300"
-                    />
-                    <button
-                      type="button"
-                      className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-md text-[#1d1d1f] text-xs font-medium px-3 py-1.5 rounded-full border border-black/10 inline-flex items-center gap-1.5 shadow-2xs"
-                    >
-                      <ZoomIn className="w-3.5 h-3.5 text-[#0066cc]" />
-                      <span>Ampliar imagen</span>
-                    </button>
-                  </div>
+                    <div className="mt-5 p-3.5 rounded-2xl bg-white border border-black/[0.05] text-xs text-[#1d1d1f]">
+                      <span className="font-semibold text-[#0066cc]">Recomendado para: </span>
+                      <span>{hw.idealFor}</span>
+                    </div>
 
-                  <div className="mt-5 p-3.5 rounded-2xl bg-white border border-black/[0.05] text-xs text-[#1d1d1f]">
-                    <span className="font-semibold text-[#0066cc]">Vehículos ideales: </span>
-                    <span>{hw.idealFor}</span>
-                  </div>
-
-                  {hardwareTab === 'especificaciones' ? (
-                    <dl className="mt-5 divide-y divide-black/[0.07] text-xs sm:text-sm">
-                      {hw.highlights.map((spec) => (
-                        <div
-                          key={spec.label}
-                          className="py-2.5 flex items-start justify-between gap-4"
-                        >
-                          <dt className="text-[#6e6e73] font-medium shrink-0">{spec.label}</dt>
-                          <dd className="text-[#1d1d1f] font-semibold text-right">{spec.value}</dd>
+                    {hardwareTab === 'especificaciones' ? (
+                      <dl className="mt-5 divide-y divide-black/[0.07] text-xs sm:text-sm">
+                        {hw.highlights.map((spec) => (
+                          <div
+                            key={spec.label}
+                            className="py-2.5 flex items-start justify-between gap-4"
+                          >
+                            <dt className="text-[#6e6e73] font-medium shrink-0">{spec.label}</dt>
+                            <dd className="text-[#1d1d1f] font-semibold text-right">{spec.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <div className="mt-5 p-5 rounded-2xl bg-white border border-black/[0.06] space-y-3 text-xs sm:text-sm">
+                        <div className="flex items-start gap-2.5">
+                          <ShieldCheck className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+                          <p className="text-[#1d1d1f]">
+                            <strong>Protección Eléctrica Nativa 10–30V DC:</strong> Soporta sistemas
+                            de 12V y 24V sin reductores externos riesgosos.
+                          </p>
                         </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <div className="mt-5 p-5 rounded-2xl bg-white border border-black/[0.06] space-y-3 text-xs sm:text-sm">
-                      <div className="flex items-start gap-2.5">
-                        <ShieldCheck className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
-                        <p className="text-[#1d1d1f]">
-                          <strong>Protección Eléctrica Automotriz:</strong> Regulación nativa de 10V
-                          a 30V DC que protege la batería de tu camioneta, moto o camión de 24V.
-                        </p>
+                        <div className="flex items-start gap-2.5">
+                          <BellRing className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+                          <p className="text-[#1d1d1f]">
+                            <strong>Batería de Respaldo Li-Ion:</strong> Detecta desconexión o corte
+                            de energía principal y notifica de inmediato.
+                          </p>
+                        </div>
+                        <div className="flex items-start gap-2.5">
+                          <Cpu className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+                          <p className="text-[#1d1d1f]">
+                            <strong>Memoria Flash Offline:</strong> Conserva los puntos en zonas sin
+                            cobertura 4G y los sincroniza automáticamente al recuperar señal.
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex items-start gap-2.5">
-                        <BellRing className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
-                        <p className="text-[#1d1d1f]">
-                          <strong>Detección Instantánea de Sabotaje:</strong> Si cortan o
-                          desconectan la batería principal, su batería interna envía la alerta
-                          crítica con sirena a tu celular.
-                        </p>
-                      </div>
-                      <div className="flex items-start gap-2.5">
-                        <Cpu className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
-                        <p className="text-[#1d1d1f]">
-                          <strong>Cero Pérdida de Ruta en Provincia:</strong> Guarda automáticamente
-                          todo el trayecto en memoria flash cuando cruzas zonas sin cobertura y lo
-                          sube al recuperar red 4G.
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
+          </div>
+
+          {/* Ilustración Técnica 3: Protocolo de Inmovilización Remota Segura */}
+          <div className="mt-10">
+            <SafeImmobilizerDiagram />
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          4B. 5 CAPAS DE SEGURIDAD ACTIVA (DIFERENCIADOR EXCLUSIVO COPAI GPS)
+          5. 6 CAPAS DE SEGURIDAD ACTIVA + BLUEPRINT VEHICULAR ESTILO TESLA
       ====================================================================== */}
       <section
         id="seguridad"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#0B0F17] text-white border-t border-white/10"
+        className="w-full py-16 sm:py-22 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#0B0F17] text-white border-t border-white/10"
       >
-        <div className="w-full">
+        <div className="w-full space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-semibold uppercase tracking-widest text-sky-300">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Protección Inteligente 24/7</span>
+                <span>Protección Activa 24/7</span>
               </div>
               <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-                6 capas inteligentes que protegen tu vehículo y a tu familia.
+                Seis capas de ingeniería alrededor de tu vehículo.
               </h2>
               <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
-                No es solo un punto en el mapa. CopAI GPS combina Apagado Remoto de Motor seguro,
-                vigilancia Anti-Jammer 24/7 automática, sensores europeos de impacto/inclinación y
-                notificaciones Push que suenan incluso con tu celular bloqueado.
+                Más que un punto en el mapa: inmovilización remota segura, vigilancia Anti-Jammer RF
+                por hardware, Modo Resguardo 20 m persistente, sensores de choque y alertas claras
+                sin ruido innecesario.
               </p>
             </div>
             <a
               href="#planes"
               className="self-start lg:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0B0F17] hover:bg-slate-200 text-xs sm:text-sm font-bold transition-all shrink-0"
             >
-              <span>Ver planes desde S/ 799</span>
+              <span>Ver planes desde S/ 899</span>
               <ChevronRight className="w-4 h-4" />
             </a>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Ilustración Técnica 2: Plano Cenital Vehicular */}
+          <VehicleShieldBlueprint />
+
+          {/* 6 Tarjetas */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {SECURITY_LAYERS.map((layer) => {
               const styleMap = {
                 emerald: {
                   Icon: Power,
-                  bg: 'linear-gradient(155deg, rgba(16, 185, 129, 0.25) 0%, rgba(19, 24, 36, 0.96) 65%)',
-                  border: 'border-emerald-400/45',
-                  iconCls: 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40',
+                  border: 'border-emerald-400/35',
+                  iconCls: 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/35',
                   badgeCls: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30',
                 },
                 violet: {
                   Icon: Shield,
-                  bg: 'linear-gradient(155deg, rgba(139, 92, 246, 0.24) 0%, rgba(19, 24, 36, 0.96) 65%)',
-                  border: 'border-violet-400/40',
-                  iconCls: 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-400/40',
+                  border: 'border-violet-400/35',
+                  iconCls: 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-400/35',
                   badgeCls: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
                 },
                 indigo: {
                   Icon: ShieldCheck,
-                  bg: 'linear-gradient(155deg, rgba(99, 102, 241, 0.24) 0%, rgba(19, 24, 36, 0.96) 65%)',
-                  border: 'border-indigo-400/40',
-                  iconCls: 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/40',
+                  border: 'border-indigo-400/35',
+                  iconCls: 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/35',
                   badgeCls: 'text-indigo-300 bg-indigo-500/15 border-indigo-400/30',
                 },
                 fuchsia: {
                   Icon: AlertOctagon,
-                  bg: 'linear-gradient(155deg, rgba(217, 70, 239, 0.25) 0%, rgba(19, 24, 36, 0.96) 65%)',
-                  border: 'border-fuchsia-400/45',
-                  iconCls: 'bg-fuchsia-500/20 text-fuchsia-300 ring-1 ring-fuchsia-400/40',
+                  border: 'border-fuchsia-400/35',
+                  iconCls: 'bg-fuchsia-500/20 text-fuchsia-300 ring-1 ring-fuchsia-400/35',
                   badgeCls: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/30',
                 },
                 orange: {
                   Icon: Unplug,
-                  bg: 'linear-gradient(155deg, rgba(249, 115, 22, 0.24) 0%, rgba(19, 24, 36, 0.96) 65%)',
-                  border: 'border-orange-400/40',
-                  iconCls: 'bg-orange-500/20 text-orange-300 ring-1 ring-orange-400/40',
+                  border: 'border-orange-400/35',
+                  iconCls: 'bg-orange-500/20 text-orange-300 ring-1 ring-orange-400/35',
                   badgeCls: 'text-orange-300 bg-orange-500/15 border-orange-400/30',
                 },
                 red: {
                   Icon: ShieldAlert,
-                  bg: 'linear-gradient(155deg, rgba(239, 68, 68, 0.26) 0%, rgba(19, 24, 36, 0.96) 65%)',
-                  border: 'border-red-400/45',
-                  iconCls: 'bg-red-500/20 text-red-300 ring-1 ring-red-400/40',
+                  border: 'border-red-400/35',
+                  iconCls: 'bg-red-500/20 text-red-300 ring-1 ring-red-400/35',
                   badgeCls: 'text-red-300 bg-red-500/15 border-red-400/30',
                 },
               };
@@ -839,15 +766,16 @@ export default function App() {
               return (
                 <div
                   key={layer.id}
-                  style={{ background: st.bg }}
-                  className={`rounded-3xl p-5 border ${st.border} flex flex-col justify-between gap-4`}
+                  className={`rounded-3xl p-6 bg-white/[0.04] border ${st.border} flex flex-col justify-between gap-4`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${st.iconCls}`}>
                         <IconComp className="w-5 h-5" />
                       </div>
-                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${st.badgeCls}`}>
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${st.badgeCls}`}
+                      >
                         {layer.badge}
                       </span>
                     </div>
@@ -870,36 +798,44 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          5. PLANES Y PRECIOS TRANSPARENTES (A PANTALLA COMPLETA + WHATSAPP Y CORREO)
+          6. PLANES Y PRECIOS B2C — CLIENTES FINALES (CLARAMENTE DIFERENCIADOS)
       ====================================================================== */}
       <section
         id="planes"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#f5f5f7] border-t border-black/[0.06]"
+        className="w-full py-16 sm:py-22 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#f5f5f7] border-t border-black/[0.06]"
       >
         <div className="w-full">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#0066cc]">
-              Planes y Precios Oficiales
-            </p>
-            <h2 className="mt-1.5 text-3xl sm:text-4xl font-bold text-[#1d1d1f]">
-              Inversión clara. Sin cobros mensuales ocultos.
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#6e6e73]">
-              Elige el plan ideal para tu vehículo o flota. Puedes solicitar tu cotización formal
-              tanto por <strong>WhatsApp</strong> como a nuestro correo{' '}
-              <strong>{BRAND_CONFIG.contactEmail}</strong>.
-            </p>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0066cc]/10 text-[#0066cc] text-[11px] font-bold uppercase tracking-widest">
+                <span>Precios Públicos B2C · Clientes Finales</span>
+              </div>
+              <h2 className="mt-2.5 text-3xl sm:text-4xl font-bold text-[#1d1d1f]">
+                Planes todo incluido para tu vehículo o flota.
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[#6e6e73]">
+                Todos los planes incluyen equipo Teltonika 4G original, instalación estándar,
+                accesorios correspondientes, configuración, SIM IoT y acceso completo a la
+                plataforma durante los primeros 12 meses.
+              </p>
+            </div>
+            <a
+              href="#socios"
+              className="self-start lg:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-black/10 hover:bg-black/[0.03] text-xs font-semibold text-[#1d1d1f] transition-all shrink-0"
+            >
+              <Store className="w-4 h-4 text-[#0066cc]" />
+              <span>¿Buscas precios mayoristas B2B? Ir a Distribuidores</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </a>
           </div>
 
-          {/* Tarjetas de Planes ocupando todo el ancho */}
+          {/* 3 Tarjetas de Planes B2C */}
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6 xl:gap-8 items-stretch">
             {PRICING_PLANS.map((plan) => {
               const planMessage = [
-                `Hola ${BRAND_CONFIG.companyName}, deseo contratar/cotizar el plan ${plan.name}:`,
-                `• Equipo + Instalación: ${formatPEN(plan.equipmentAndInstallPrice)}`,
-                `• Servicio Anual (SIM 4G + App): ${formatPEN(plan.annualServicePrice)}`,
-                `• Total 1er Año: ${formatPEN(plan.firstYearTotal)} (${plan.priceUnitLabel})`,
-                `• Renovación desde 2do año: ${formatPEN(plan.renewalAnnualPrice)}/año`,
+                `Hola ${BRAND_CONFIG.companyName}, deseo contratar el plan ${plan.name} (${plan.hardwareModel}):`,
+                `• Precio inicial (12 meses incluidos): ${formatPEN(plan.firstYearTotal)} (${plan.priceUnitLabel})`,
+                `• Renovación anual desde 2do año: ${formatPEN(plan.renewalAnnualPrice)}/año`,
               ].join('\n');
 
               return (
@@ -908,58 +844,60 @@ export default function App() {
                   className={`rounded-3xl bg-white p-7 sm:p-8 flex flex-col justify-between transition-all ${
                     plan.featured
                       ? 'border-2 border-[#0066cc] shadow-lg relative'
-                      : 'border border-black/[0.08] shadow-2xs'
+                      : 'border border-black/[0.08] shadow-2xs relative'
                   }`}
                 >
-                  {plan.featured && (
-                    <div className="absolute -top-3.5 left-6 bg-[#0066cc] text-white text-[11px] font-semibold uppercase tracking-wider px-4 py-1 rounded-full">
-                      {plan.highlightBadge || 'Más Solicitado'}
+                  {plan.highlightBadge && (
+                    <div
+                      className={`absolute -top-3.5 left-6 text-[11px] font-semibold uppercase tracking-wider px-4 py-1 rounded-full ${
+                        plan.featured
+                          ? 'bg-[#0066cc] text-white'
+                          : 'bg-[#1d1d1f] text-white'
+                      }`}
+                    >
+                      {plan.highlightBadge}
                     </div>
                   )}
 
                   <div>
                     <span className="text-xs font-semibold text-[#0066cc]">{plan.tag}</span>
                     <h3 className="mt-1.5 text-2xl font-bold text-[#1d1d1f]">{plan.name}</h3>
-                    <p className="mt-0.5 text-xs font-medium text-[#6e6e73]">{plan.hardwareCode}</p>
+                    <p className="mt-0.5 text-xs font-semibold text-[#6e6e73]">
+                      {plan.hardwareModel}
+                    </p>
                     <p className="mt-3 text-xs sm:text-sm text-[#6e6e73] leading-relaxed">
                       {plan.description}
                     </p>
 
-                    {/* Bloque de Precio Principal */}
+                    {/* Bloque Precio Oficial */}
                     <div className="mt-5 p-5 rounded-2xl bg-[#f5f5f7] border border-black/[0.05]">
                       <span className="text-xs font-medium text-[#6e6e73] block">
-                        Total 1er Año ({plan.priceUnitLabel})
+                        Precio inicial todo incluido · 1er año ({plan.priceUnitLabel})
                       </span>
                       <div className="mt-1 flex items-baseline gap-2">
                         <span className="text-4xl font-extrabold tracking-tight text-[#1d1d1f]">
                           {formatPEN(plan.firstYearTotal)}
                         </span>
-                        <span className="text-xs font-medium text-[#6e6e73]">pago único anual</span>
+                        <span className="text-xs font-medium text-[#6e6e73]">12 meses incl.</span>
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-black/[0.08] space-y-1.5 text-xs">
                         <div className="flex items-center justify-between">
-                          <span className="text-[#6e6e73]">Equipo europeo + instalación:</span>
-                          <span className="font-semibold text-[#1d1d1f]">
-                            {formatPEN(plan.equipmentAndInstallPrice)}
-                          </span>
+                          <span className="text-[#6e6e73]">Equipo incluido:</span>
+                          <span className="font-semibold text-[#1d1d1f]">{plan.hardwareModel}</span>
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#6e6e73]">
-                            Servicio anual (equiv. S/ {Number(plan.monthlyEquivalent).toFixed(2).replace(/\.00$/, '')}/mes):
-                          </span>
-                          <span className="font-semibold text-[#1d1d1f]">
-                            {formatPEN(plan.annualServicePrice)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between pt-1 text-[#0066cc] font-semibold">
-                          <span>Renovación desde el 2do año:</span>
+                        <div className="flex items-center justify-between text-[#0066cc] font-semibold">
+                          <span>Renovación anual (desde 2do año):</span>
                           <span>{formatPEN(plan.renewalAnnualPrice)} / año</span>
                         </div>
                       </div>
                     </div>
 
-                    <ul className="mt-5 space-y-2">
+                    <p className="mt-4 text-[11px] font-medium text-[#1d1d1f] bg-[#0066cc]/[0.05] border border-[#0066cc]/15 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                      {plan.summaryIncludes}
+                    </p>
+
+                    <ul className="mt-5 space-y-2.5">
                       {plan.features.map((feat) => (
                         <li
                           key={feat}
@@ -972,13 +910,7 @@ export default function App() {
                     </ul>
                   </div>
 
-                  {/* Botones de Cotización del Producto (Modal Interactivo, WhatsApp y Correo) */}
                   <div className="mt-7 pt-5 border-t border-black/[0.06]">
-                    {plan.optionalExtraNote && (
-                      <div className="mb-3 px-3 py-2 rounded-xl bg-[#0066cc]/[0.06] border border-[#0066cc]/15 text-[11px] font-medium text-[#1d1d1f]">
-                        {plan.optionalExtraNote}
-                      </div>
-                    )}
                     <p className="text-[11px] text-[#6e6e73] leading-relaxed mb-4">
                       {plan.multiVehicleNote}
                     </p>
@@ -988,13 +920,11 @@ export default function App() {
                         type="button"
                         onClick={() =>
                           openProductQuoteModal({
-                            title: plan.name,
-                            priceLabel: `${formatPEN(plan.firstYearTotal)} el 1er año (${formatPEN(
-                              plan.equipmentAndInstallPrice
-                            )} equipo + ${formatPEN(plan.annualServicePrice)} anual)`,
+                            title: `${plan.name} (${plan.hardwareModel})`,
+                            priceLabel: `${formatPEN(plan.firstYearTotal)} inicial (12 meses) · Renovación ${formatPEN(plan.renewalAnnualPrice)}/año`,
                             defaultVehicle:
                               plan.id === 'empresarial'
-                                ? 'Flota de vehículos / Minivanes / Camiones'
+                                ? 'Flota / Minivanes / Camiones 24V'
                                 : 'Camioneta / Auto Particular',
                           })
                         }
@@ -1004,7 +934,7 @@ export default function App() {
                             : 'bg-[#1d1d1f] hover:bg-black text-white'
                         }`}
                       >
-                        Cotizar {plan.shortName}
+                        Solicitar {plan.shortName}
                       </button>
 
                       <div className="grid grid-cols-2 gap-2">
@@ -1022,7 +952,7 @@ export default function App() {
                           className="py-2 px-3 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
                         >
                           <Mail className="w-3.5 h-3.5 text-[#0066cc]" />
-                          <span>Enviar Correo</span>
+                          <span>Correo</span>
                         </a>
                       </div>
                     </div>
@@ -1032,284 +962,140 @@ export default function App() {
             })}
           </div>
 
-          {/* Tarjeta Familiar Multi-Vehículo */}
-          <div className="mt-8 rounded-3xl bg-white border border-black/[0.08] p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#0066cc]/10 text-[#0066cc] flex items-center justify-center shrink-0">
-                <Users className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-xs font-semibold text-[#0066cc]">
-                  Beneficio para Familias y Vehículos Particulares
-                </span>
-                <h3 className="mt-0.5 text-lg sm:text-xl font-bold text-[#1d1d1f]">
-                  Hasta 3 usuarios familiares por cuenta y soporte multi-vehículo particular
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm text-[#6e6e73] max-w-4xl leading-relaxed">
-                  ¿Quieres que tu esposo(a) o tus hijos también vean dónde está la camioneta, o
-                  tienes 2 vehículos particulares en casa? En CopAI GPS puedes compartir el acceso
-                  hasta con <strong className="text-[#1d1d1f]">3 usuarios familiares</strong> y
-                  agrupar tus unidades particulares manteniendo la tarifa Personal o Seguridad Plus.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                openProductQuoteModal({
-                  title: 'Cuenta Multi-Vehículo Familiar (Hasta 3 Usuarios)',
-                  priceLabel: 'Tarifa Preferencial Personal / Seguridad Plus',
-                  defaultVehicle: '2 Vehículos Particulares + 3 Accesos Familiares',
-                })
-              }
-              className="w-full lg:w-auto shrink-0 px-6 py-3.5 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
-            >
-              Cotizar Cuenta Familiar
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          6. CALCULADORA INTERACTIVA A PANTALLA COMPLETA (WHATSAPP + CORREO)
-      ====================================================================== */}
-      <section
-        id="calculadora"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white border-t border-black/[0.06]"
-      >
-        <div className="w-full">
-          <div className="rounded-3xl bg-[#f5f5f7] border border-black/[0.08] p-6 sm:p-10 lg:p-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
-              {/* Controles Interactivos */}
-              <div className="lg:col-span-7 space-y-6">
+          {/* Cotizador Rápido B2C (Clientes Finales) */}
+          <div className="mt-10 rounded-3xl bg-white border border-black/[0.08] p-6 sm:p-9 shadow-2xs">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[#0066cc]">
-                    Simulador Interactivo
-                  </p>
-                  <h2 className="mt-1 text-2xl sm:text-4xl font-bold text-[#1d1d1f]">
-                    Calcula tu presupuesto al instante.
-                  </h2>
-                  <p className="mt-1.5 text-xs sm:text-sm text-[#6e6e73]">
-                    Elige el plan, el tipo de vehículo y el número de unidades para obtener el
-                    desglose exacto y enviarlo a nuestro WhatsApp o correo electrónico.
-                  </p>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#0066cc]">
+                    Cotizador Rápido · Clientes Finales (B2C)
+                  </span>
+                  <h3 className="mt-1 text-2xl font-bold text-[#1d1d1f]">
+                    Estima tu inversión por cantidad de vehículos.
+                  </h3>
                 </div>
 
-                {/* Paso 1: Plan */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#6e6e73] mb-2">
-                    1. Elige el Plan
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {PRICING_PLANS.map((plan) => {
-                      const active = selectedPlanId === plan.id;
-                      return (
-                        <button
-                          key={plan.id}
-                          type="button"
-                          onClick={() => setSelectedPlanId(plan.id)}
-                          className={`p-3.5 rounded-2xl text-left transition-all cursor-pointer border ${
-                            active
-                              ? 'bg-white border-[#0066cc] ring-2 ring-[#0066cc]/20 shadow-xs'
-                              : 'bg-white/70 border-black/[0.08] hover:bg-white'
-                          }`}
-                        >
-                          <span className="block text-xs font-bold text-[#1d1d1f]">
-                            {plan.shortName}
-                          </span>
-                          <span className="block text-[11px] text-[#0066cc] font-semibold mt-0.5">
-                            {formatPEN(plan.firstYearTotal)} / 1er año
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Paso 2: Categoría de Vehículo */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#6e6e73] mb-2">
-                    2. Tipo de Vehículo
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      'Camioneta / Auto Particular',
-                      'Multi-Vehículo Familiar',
-                      'Minivan Mercedes-Benz / Renault',
-                      'Camión / Tráiler 24V',
-                      'Motocicleta',
-                    ].map((type) => {
-                      const active = selectedVehicleType === type;
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => setSelectedVehicleType(type)}
-                          className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                            active
-                              ? 'bg-[#1d1d1f] text-white'
-                              : 'bg-white text-[#1d1d1f] border border-black/[0.08] hover:bg-black/[0.04]'
-                          }`}
-                        >
-                          {type}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Paso 3: Cantidad de Vehículos */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label
-                      htmlFor="calc-range"
-                      className="text-xs font-semibold uppercase tracking-wider text-[#6e6e73]"
-                    >
-                      3. Cantidad de Vehículos
-                    </label>
-                    <div className="flex items-center gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {PRICING_PLANS.map((plan) => {
+                    const active = selectedPlanId === plan.id;
+                    return (
                       <button
+                        key={plan.id}
                         type="button"
-                        onClick={() => setVehicleCount((c) => Math.max(1, c - 1))}
-                        className="w-8 h-8 rounded-full bg-white border border-black/15 font-bold text-sm hover:bg-black/5 cursor-pointer"
+                        onClick={() => setSelectedPlanId(plan.id)}
+                        className={`p-3.5 rounded-2xl text-left transition-all cursor-pointer border ${
+                          active
+                            ? 'bg-[#f5f5f7] border-[#0066cc] ring-2 ring-[#0066cc]/15'
+                            : 'bg-white border-black/[0.08] hover:bg-[#f5f5f7]'
+                        }`}
                       >
-                        -
+                        <span className="block text-xs font-bold text-[#1d1d1f]">{plan.shortName}</span>
+                        <span className="block text-[11px] text-[#0066cc] font-semibold mt-0.5">
+                          {formatPEN(plan.firstYearTotal)} · Renov. {formatPEN(plan.renewalAnnualPrice)}
+                        </span>
                       </button>
-                      <input
-                        type="number"
-                        min={1}
-                        max={100}
-                        value={vehicleCount}
-                        onChange={(e) =>
-                          setVehicleCount(Math.max(1, Math.min(100, Number(e.target.value) || 1)))
-                        }
-                        className="w-16 text-center font-bold text-base bg-white border border-black/15 rounded-xl py-1"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setVehicleCount((c) => Math.min(100, c + 1))}
-                        className="w-8 h-8 rounded-full bg-white border border-black/15 font-bold text-sm hover:bg-black/5 cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  <input
-                    id="calc-range"
-                    type="range"
-                    min={1}
-                    max={30}
-                    value={Math.min(30, vehicleCount)}
-                    onChange={(e) => setVehicleCount(Number(e.target.value))}
-                    className="w-full accent-[#0066cc] cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[11px] text-[#6e6e73] mt-1">
-                    <span>1 vehículo</span>
-                    <span>2–3 (Familiar)</span>
-                    <span>10–30+ (Flota)</span>
-                  </div>
+                    );
+                  })}
                 </div>
 
-                {/* Paso 4: Extra Opcional Botón Físico SOS */}
-                <div className="p-4 rounded-2xl bg-white border border-black/[0.08] flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-bold text-[#1d1d1f]">
-                      4. Botón Físico de Pánico SOS en cabina
-                    </p>
-                    <p className="text-[11px] text-[#6e6e73] mt-0.5">
-                      {activePlan.includesSosButton
-                        ? 'Ya viene incluido sin costo adicional en el Plan Empresarial.'
-                        : `Opcional: +${formatPEN(SOS_EXTRA_PRICE)} pago único por vehículo (no sube la renovación anual).`}
-                    </p>
-                  </div>
-                  {activePlan.includesSosButton ? (
-                    <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">
-                      Incluido
-                    </span>
-                  ) : (
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    'Camioneta / Auto Particular',
+                    'Multi-Vehículo Familiar',
+                    'Minivan Sprinter / Master',
+                    'Camión / Tráiler 24V',
+                    'Motocicleta',
+                  ].map((type) => (
                     <button
+                      key={type}
                       type="button"
-                      onClick={() => setIncludeSosExtra((v) => !v)}
-                      className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer shrink-0 border ${
-                        includeSosExtra
-                          ? 'bg-[#0066cc] text-white border-[#0066cc]'
-                          : 'bg-[#f5f5f7] text-[#1d1d1f] border-black/10 hover:bg-[#e8e8ed]'
+                      onClick={() => setSelectedVehicleType(type)}
+                      className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                        selectedVehicleType === type
+                          ? 'bg-[#1d1d1f] text-white'
+                          : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e8e8ed]'
                       }`}
                     >
-                      {includeSosExtra ? '✓ Agregado (+S/ 79)' : '+ Agregar SOS'}
+                      {type}
                     </button>
-                  )}
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#6e6e73]">
+                    Cantidad de vehículos:
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setVehicleCount((c) => Math.max(1, c - 1))}
+                      className="w-8 h-8 rounded-full bg-[#f5f5f7] border border-black/10 font-bold text-sm hover:bg-[#e8e8ed] cursor-pointer"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={vehicleCount}
+                      onChange={(e) =>
+                        setVehicleCount(Math.max(1, Math.min(100, Number(e.target.value) || 1)))
+                      }
+                      className="w-16 text-center font-bold text-sm bg-white border border-black/15 rounded-xl py-1.5"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setVehicleCount((c) => Math.min(100, c + 1))}
+                      className="w-8 h-8 rounded-full bg-[#f5f5f7] border border-black/10 font-bold text-sm hover:bg-[#e8e8ed] cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              {/* Tarjeta de Resultado y Envío Dual (WhatsApp + industriascopai@gmail.com) */}
-              <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-black/[0.08] shadow-xs">
-                <div className="flex items-center justify-between pb-4 border-b border-black/[0.07]">
+              <div className="lg:col-span-5 rounded-2xl bg-[#f5f5f7] border border-black/[0.06] p-6 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-black/[0.07]">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0066cc]">
-                      Cotización Estimada
-                    </span>
-                    <h3 className="text-xl font-bold text-[#1d1d1f]">{activePlan.name}</h3>
-                    <p className="text-xs text-[#6e6e73]">{selectedVehicleType}</p>
+                    <p className="text-xs font-semibold text-[#0066cc]">{activePlan.hardwareModel}</p>
+                    <h4 className="text-lg font-bold text-[#1d1d1f]">{activePlan.name}</h4>
                   </div>
-                  <span className="text-xs font-bold bg-[#f5f5f7] px-3.5 py-1.5 rounded-full text-[#1d1d1f]">
-                    {calculation.count} {calculation.count === 1 ? 'unidad' : 'unidades'}
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-white text-[#1d1d1f] border border-black/[0.06]">
+                    {b2cCalc.count} {b2cCalc.count === 1 ? 'unidad' : 'unidades'}
                   </span>
                 </div>
 
-                <dl className="mt-5 space-y-3 text-xs sm:text-sm">
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#6e6e73]">
-                      Equipos GPS Europeos + Instalación ({calculation.count}×):
-                    </dt>
-                    <dd className="font-semibold text-[#1d1d1f]">
-                      {formatPEN(calculation.equipmentTotal)}
-                    </dd>
-                  </div>
-                  {calculation.sosApplies && (
-                    <div className="flex items-center justify-between text-xs text-[#0066cc]">
-                      <dt>Incluye extra Botón Físico SOS ({calculation.count}× S/ {SOS_EXTRA_PRICE}):</dt>
-                      <dd className="font-semibold">+{formatPEN(calculation.sosExtraTotal)}</dd>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#6e6e73]">Servicio Anual 1er Año (SIM 4G + App):</dt>
-                    <dd className="font-semibold text-[#1d1d1f]">
-                      {formatPEN(calculation.annualServiceTotal)}
-                    </dd>
-                  </div>
-                  <div className="pt-3 border-t border-black/[0.08] flex items-baseline justify-between">
-                    <dt className="font-bold text-[#1d1d1f]">Inversión Total 1er Año:</dt>
-                    <dd className="text-3xl font-extrabold text-[#0066cc]">
-                      {formatPEN(calculation.firstYearTotal)}
-                    </dd>
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#f5f5f7] flex items-center justify-between text-xs">
-                    <span className="text-[#6e6e73]">Renovación anual desde el 2do año:</span>
-                    <span className="font-bold text-[#1d1d1f]">
-                      {formatPEN(calculation.renewalAnnualTotal)} / año
+                <div className="space-y-2 text-xs sm:text-sm">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[#6e6e73] font-medium">Total inicial (1er año completo):</span>
+                    <span className="text-2xl sm:text-3xl font-extrabold text-[#1d1d1f]">
+                      {formatPEN(b2cCalc.firstYearTotal)}
                     </span>
                   </div>
-                </dl>
+                  <div className="flex items-center justify-between text-xs pt-1">
+                    <span className="text-[#6e6e73]">Renovación anual (desde 2do año):</span>
+                    <span className="font-bold text-[#0066cc]">
+                      {formatPEN(b2cCalc.renewalAnnualTotal)} / año
+                    </span>
+                  </div>
+                </div>
 
-                <div className="mt-6 space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   <a
-                    href={calculatorWhatsAppLink}
+                    href={buildWhatsAppUrl(b2cSummaryText)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3.5 px-5 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-xs"
+                    className="py-3 px-4 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>Enviar cotización por WhatsApp</span>
+                    <span>Cotizar WhatsApp</span>
                   </a>
-
                   <a
-                    href={calculatorEmailLink}
-                    className="w-full py-3 px-5 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all"
+                    href={buildMailtoUrl(`Cotización ${activePlan.name} (${b2cCalc.count} und.)`, b2cSummaryText)}
+                    className="py-3 px-4 rounded-full bg-white hover:bg-black/5 text-[#1d1d1f] border border-black/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
                   >
                     <Mail className="w-4 h-4 text-[#0066cc]" />
-                    <span>Enviar a {BRAND_CONFIG.contactEmail}</span>
+                    <span>Enviar Correo</span>
                   </a>
                 </div>
               </div>
@@ -1319,37 +1105,125 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          6B. PROGRAMA SOCIOS DISTRIBUIDORES B2B (MARCA PROPIA SIN MENSUALIDAD FIJA)
+          7. SERVICIOS EMPRESARIALES ADICIONALES
+      ====================================================================== */}
+      <section
+        id="servicios"
+        className="w-full py-16 sm:py-22 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white border-t border-black/[0.06]"
+      >
+        <div className="w-full">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f7] border border-black/[0.06] text-[11px] font-bold uppercase tracking-widest text-[#0066cc]">
+              <Building2 className="w-3.5 h-3.5" />
+              <span>Servicios Empresariales Adicionales</span>
+            </div>
+            <h2 className="mt-2.5 text-3xl sm:text-4xl font-bold text-[#1d1d1f]">
+              Acompañamiento corporativo a la medida de tu operación.
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-[#6e6e73]">
+              Complementa tus planes empresariales con personalización visual, gestión operativa,
+              capacitación técnica o integraciones a medida.
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            {ENTERPRISE_ADDON_SERVICES.map((svc, idx) => {
+              const icons = [Layers, Sparkles, Award, Briefcase];
+              const IconComp = icons[idx % icons.length];
+              return (
+                <div
+                  key={svc.id}
+                  className="rounded-3xl bg-[#f5f5f7] border border-black/[0.07] p-6 flex flex-col justify-between hover:bg-white hover:shadow-md transition-all"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="w-10 h-10 rounded-2xl bg-white border border-black/[0.06] flex items-center justify-center">
+                        <IconComp className="w-5 h-5 text-[#0066cc]" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-[#6e6e73] border border-black/[0.06]">
+                        {svc.badge}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 text-lg font-bold text-[#1d1d1f]">{svc.title}</h3>
+                    <div className="mt-2 flex items-baseline gap-1.5">
+                      <span className="text-2xl font-extrabold text-[#0066cc]">
+                        {svc.priceLabel}
+                      </span>
+                      <span className="text-[11px] font-medium text-[#6e6e73]">{svc.priceUnit}</span>
+                    </div>
+
+                    <p className="mt-3 text-xs text-[#6e6e73] leading-relaxed">{svc.description}</p>
+
+                    <ul className="mt-4 pt-4 border-t border-black/[0.07] space-y-2">
+                      {svc.highlights.map((h) => (
+                        <li key={h} className="text-xs text-[#1d1d1f] flex items-start gap-2">
+                          <Check className="w-3.5 h-3.5 text-[#0066cc] shrink-0 mt-0.5" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openProductQuoteModal({
+                        title: `Servicio Empresarial: ${svc.title}`,
+                        priceLabel: `${svc.priceLabel} ${svc.priceUnit}`,
+                        defaultVehicle: 'Empresa / Flota Corporativa',
+                      })
+                    }
+                    className="mt-6 w-full py-2.5 px-4 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold transition-all cursor-pointer"
+                  >
+                    Solicitar servicio
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          8. PROGRAMA NACIONAL DE SOCIOS DISTRIBUIDORES (B2B MAYORISTA)
       ====================================================================== */}
       <section
         id="socios"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#0B0F17] text-white border-t border-white/10"
+        className="w-full py-18 sm:py-24 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#0B0F17] text-white border-t border-white/10"
       >
-        <div className="w-full">
+        <div className="w-full space-y-10">
+          {/* Cabecera B2B */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-semibold uppercase tracking-widest text-sky-300">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-bold uppercase tracking-widest text-sky-300">
                 <Store className="w-3.5 h-3.5" />
-                <span>{DISTRIBUTOR_PROGRAM.badge}</span>
+                <span>Precios Mayoristas B2B · {DISTRIBUTOR_PROGRAM.badge}</span>
               </div>
-              <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              <h2 className="mt-3 text-3xl sm:text-4xl xl:text-[42px] font-bold tracking-tight text-white leading-tight">
                 {DISTRIBUTOR_PROGRAM.title}
               </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
                 {DISTRIBUTOR_PROGRAM.subtitle}
               </p>
             </div>
-            <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-200 shrink-0">
-              <PackageCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>
-                Activación de Panel <strong className="text-white">GRATIS</strong> al iniciar con{' '}
-                <strong className="text-white">{DISTRIBUTOR_PROGRAM.freeActivationPackUnits} equipos</strong>
-              </span>
+
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <div className="inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-200">
+                <PackageCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>
+                  <strong className="text-white">Promoción Lanzamiento:</strong> 3 primeros socios con
+                  Licencia Año 1 <strong className="text-emerald-300">GRATIS</strong>
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* 4 Pilares de Confianza */}
-          <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Ilustración Técnica 4: Flujo B2B Nacional Perú */}
+          <DistributorPeruFlowIllustration />
+
+          {/* 4 Beneficios B2B */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {DISTRIBUTOR_PROGRAM.benefits.map((b) => (
               <div
                 key={b.title}
@@ -1364,248 +1238,199 @@ export default function App() {
             ))}
           </div>
 
-          {/* Tarifario Transparente + Simulador de Ganancias para el Socio */}
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Columna Izquierda: Equipos al por mayor + Tarifa Plataforma/SIM */}
-            <div className="lg:col-span-7 space-y-5">
-              {/* Equipos pre-configurados */}
-              <div className="rounded-3xl bg-white/[0.05] border border-white/10 p-6">
+          {/* TABLA COMPARATIVA MAYORISTA B2B + MARGENES DE REFERENCIA */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+            {/* Kits Mayoristas B2B */}
+            <div className="xl:col-span-8 rounded-3xl bg-white/[0.05] border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+              <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
-                      1. Equipos GPS Pre-configurados (Con SIM 4G Activa)
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                      1. Tarifario Mayorista de Kits (1er Año Incluido)
                     </span>
-                    <h3 className="text-lg font-bold text-white mt-0.5">
-                      Listos en tu Stock GPS — tú solo instalas y vendes
+                    <h3 className="text-xl font-bold text-white mt-0.5">
+                      Precios B2B vs. Precio Público Sugerido y Rentabilidad Referencial
                     </h3>
                   </div>
-                  <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/10 text-slate-200">
-                    Envío a todo el Perú
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-white/10 text-slate-200">
+                    <MapPin className="w-3.5 h-3.5 text-sky-300" />
+                    <span>Envíos a todo el Perú</span>
                   </span>
                 </div>
 
-                <div className="mt-4 divide-y divide-white/10">
-                  {DISTRIBUTOR_PROGRAM.hardwareWholesale.map((hw) => (
-                    <div
-                      key={hw.id}
-                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                    >
-                      <div>
-                        <p className="text-sm font-bold text-white">{hw.name}</p>
-                        <p className="text-xs text-slate-400">{hw.spec}</p>
-                      </div>
-                      <div className="sm:text-right shrink-0">
-                        <span className="text-lg font-extrabold text-white">
-                          {formatPEN(hw.unitPrice)}
-                        </span>
-                        {hw.bulkPrice ? (
-                          <span className="block text-[11px] font-semibold text-emerald-400">
-                            {formatPEN(hw.bulkPrice)} c/u ({hw.bulkNote})
-                          </span>
-                        ) : (
-                          <span className="block text-[11px] text-slate-400">{hw.bulkNote}</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                {/* Tabla Responsive */}
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[600px]">
+                    <thead>
+                      <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
+                        <th className="py-3 pr-3 font-semibold">Plan / Kit</th>
+                        <th className="py-3 px-3 text-right font-semibold">Mayorista B2B</th>
+                        <th className="py-3 px-3 text-right font-semibold">Público Sugerido</th>
+                        <th className="py-3 px-3 text-right font-semibold">Margen Bruto</th>
+                        <th className="py-3 pl-3 text-right font-semibold">Margen Op. Est.*</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10 text-sm">
+                      {DISTRIBUTOR_PROGRAM.plans.map((p) => (
+                        <tr key={p.id} className="hover:bg-white/[0.03] transition-colors">
+                          <td className="py-4 pr-3">
+                            <p className="font-bold text-white">{p.name}</p>
+                            <p className="text-[11px] text-slate-400">{p.equipment}</p>
+                          </td>
+                          <td className="py-4 px-3 text-right font-extrabold text-sky-300">
+                            {formatPEN(p.wholesalePrice)}
+                          </td>
+                          <td className="py-4 px-3 text-right font-semibold text-slate-200">
+                            {formatPEN(p.suggestedPublicPrice)}
+                          </td>
+                          <td className="py-4 px-3 text-right font-bold text-white">
+                            {formatPEN(p.grossMarginPerSale)}
+                          </td>
+                          <td className="py-4 pl-3 text-right font-extrabold text-emerald-400">
+                            {formatPEN(p.estimatedOperatingMargin)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
-              {/* Tarifas Plataforma + SIM por vehículo activo */}
-              <div className="rounded-3xl bg-white/[0.05] border border-white/10 p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
-                      2. Plataforma Cloud + SIM 4G por Vehículo Activo
-                    </span>
-                    <h3 className="text-lg font-bold text-white mt-0.5">
-                      Sin cuota fija mensual • Crece a tu propio ritmo
-                    </h3>
-                  </div>
-                  <span className="text-[11px] font-semibold text-slate-300">
-                    Activación única: {formatPEN(DISTRIBUTOR_PROGRAM.activationFee)} (o Gratis con 5 GPS)
-                  </span>
+              <div className="mt-5 pt-4 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div className="p-4 rounded-2xl bg-[#0B0F17]/70 border border-white/10">
+                  <p className="font-bold text-white mb-2">¿Qué incluye cada kit mayorista?</p>
+                  <ul className="space-y-1.5 text-slate-300">
+                    {DISTRIBUTOR_PROGRAM.kitIncludes.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {DISTRIBUTOR_PROGRAM.platformTiers.map((tier) => (
-                    <div
-                      key={tier.range}
-                      className={`rounded-2xl p-4 border ${
-                        tier.highlight
-                          ? 'bg-sky-500/15 border-sky-400/50'
-                          : 'bg-white/[0.03] border-white/10'
-                      }`}
-                    >
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
-                        {tier.badge}
-                      </span>
-                      <p className="text-xs font-semibold text-slate-200 mt-1">{tier.range}</p>
-                      <div className="mt-3 flex items-baseline gap-1">
-                        <span className="text-2xl font-extrabold text-white">
-                          {formatPEN(tier.monthlyPrice)}
-                        </span>
-                        <span className="text-[11px] text-slate-400">/ mes c/u</span>
-                      </div>
-                      <p className="mt-1 text-[11px] font-semibold text-emerald-400">
-                        O {formatPEN(tier.annualPrice)} / año adelantado
-                      </p>
-                    </div>
-                  ))}
+                <div className="p-4 rounded-2xl bg-[#0B0F17]/70 border border-white/10 flex flex-col justify-between gap-2 text-slate-300">
+                  <div>
+                    <p className="font-bold text-white mb-1.5">Condiciones Operativas</p>
+                    <p className="leading-relaxed">{DISTRIBUTOR_PROGRAM.logisticsNote}</p>
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-white/10">
+                    *Margen operativo estimado por venta considerando instalación, movilidad y envío
+                    individual con licencia vigente. Valores referenciales no garantizados.
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Columna Derecha: Simulador Interactivo de Ganancias para el Socio */}
-            <div className="lg:col-span-5 rounded-3xl bg-gradient-to-b from-slate-900 to-[#111827] border border-sky-400/35 p-6 sm:p-8 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                  <TrendingUp className="w-4 h-4" />
-                  <span>Simulador de Rentabilidad para Socios</span>
+            {/* Columna Derecha: Licencia + Renovaciones B2B */}
+            <div className="xl:col-span-4 space-y-5 flex flex-col justify-between">
+              {/* Licencia de Distribuidor */}
+              <div className="rounded-3xl bg-white/[0.05] border border-sky-400/30 p-6 space-y-3">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                  2. Licencia de Distribuidor
+                </span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold text-white">
+                    {formatPEN(DISTRIBUTOR_PROGRAM.license.annualPrice)}
+                  </span>
+                  <span className="text-xs text-slate-300">/ año por distribuidor</span>
                 </div>
-                <h3 className="mt-1.5 text-xl sm:text-2xl font-bold text-white">
-                  Calcula cuánto puedes ganar con tu propia marca
-                </h3>
-                <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-                  Referencia: vendiendo el 1er año con corte de motor a{' '}
-                  <strong className="text-white">
-                    {formatPEN(DISTRIBUTOR_PROGRAM.profitDefaults.sampleSellingFirstYear)}
-                  </strong>{' '}
-                  y renovaciones a{' '}
-                  <strong className="text-white">
-                    {formatPEN(DISTRIBUTOR_PROGRAM.profitDefaults.sampleRenewalPrice)}/año
-                  </strong>{' '}
-                  (incluye costo estimado de electricista).
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {DISTRIBUTOR_PROGRAM.license.billingNote}
                 </p>
-
-                <div className="mt-5">
-                  <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="text-slate-300 font-semibold">Vehículos en tu cartera:</span>
-                    <span className="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 font-extrabold">
-                      {partnerProjection.units}{' '}
-                      {partnerProjection.units === 1 ? 'vehículo' : 'vehículos'}
-                    </span>
+                <div className="space-y-2 pt-2 text-xs">
+                  <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-100">
+                    <strong className="text-emerald-300">Gratis Año 1 por volumen:</strong> compra
+                    inicial de <strong>{DISTRIBUTOR_PROGRAM.license.freeMinUnits} dispositivos o más</strong>.
                   </div>
-                  <input
-                    type="range"
-                    min={1}
-                    max={60}
-                    value={partnerUnits}
-                    onChange={(e) => setPartnerUnits(Number(e.target.value))}
-                    className="w-full accent-sky-400 cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                    <span>1 carro</span>
-                    <span>5 (Panel Gratis)</span>
-                    <span>25 carros</span>
-                    <span>60 carros</span>
+                  <div className="p-3 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-100">
+                    <strong className="text-sky-300">Promoción de lanzamiento:</strong> los{' '}
+                    <strong>primeros {DISTRIBUTOR_PROGRAM.license.launchPromoSlots} socios distribuidores</strong>{' '}
+                    reciben el 1er año gratis sin mínimo de 5 equipos.
                   </div>
-                </div>
-
-                <div className="mt-6 space-y-3">
-                  <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
-                    <span className="text-[11px] text-slate-300 block">
-                      Tu ganancia neta estimada Año 1 ({partnerProjection.units}×{' '}
-                      {formatPEN(partnerProjection.unitProfitYear1)} aprox.):
-                    </span>
-                    <span className="text-3xl font-extrabold text-emerald-400 block mt-0.5">
-                      {formatPEN(partnerProjection.totalProfitYear1)}
-                    </span>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                    <span className="text-[11px] text-slate-300 block">
-                      Tu ingreso recurrente estimado desde el 2do año (renovaciones):
-                    </span>
-                    <span className="text-2xl font-extrabold text-sky-300 block mt-0.5">
-                      {formatPEN(partnerProjection.totalProfitYear2)} / año
-                    </span>
-                  </div>
-
-                  <div className="text-[11px] text-slate-400 flex items-center justify-between px-1">
-                    <span>
-                      Activación de panel:{' '}
-                      <strong className={partnerProjection.freeActivation ? 'text-emerald-400' : 'text-white'}>
-                        {partnerProjection.freeActivation
-                          ? 'GRATIS (Pack ≥ 5 GPS)'
-                          : `${formatPEN(DISTRIBUTOR_PROGRAM.activationFee)} pago único`}
-                      </strong>
-                    </span>
-                    <span>Tarifa GPS: {formatPEN(partnerProjection.hwUnit)}</span>
-                  </div>
+                  <p className="text-[11px] text-slate-400 pt-1">
+                    {DISTRIBUTOR_PROGRAM.license.renewalNote}
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-6 space-y-2.5">
-                <a
-                  href={buildWhatsAppUrl(
-                    [
-                      `Hola ${BRAND_CONFIG.companyName}, me interesa el Programa de Socios Distribuidores B2B:`,
-                      `• Cartera inicial estimada: ${partnerProjection.units} vehículos`,
-                      `• Quiero información sobre el panel con mi marca y el pack de equipos Teltonika 4G pre-configurados.`,
-                    ].join('\n')
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3.5 px-5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Quiero ser Socio Distribuidor</span>
-                </a>
-                <a
-                  href={buildMailtoUrl(
-                    'Solicitud Programa Socios Distribuidores B2B — CopAI GPS',
-                    `Hola ${BRAND_CONFIG.companyName}, deseo recibir información formal del Programa Socios Distribuidores B2B para iniciar con aproximadamente ${partnerProjection.units} vehículos.`
-                  )}
-                  className="w-full py-3 px-5 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all"
-                >
-                  <Mail className="w-4 h-4 text-sky-300" />
-                  <span>Solicitar Dossier por Correo</span>
-                </a>
+              {/* Renovaciones B2B por vehículo */}
+              <div className="rounded-3xl bg-white/[0.05] border border-white/10 p-6">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                  3. Renovaciones B2B por Vehículo (Año 2+)
+                </span>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Conectividad + plataforma tras los 12 meses iniciales. Modalidad mensual o anual
+                  (alternativas).
+                </p>
+
+                <div className="mt-4 divide-y divide-white/10 text-xs">
+                  {DISTRIBUTOR_PROGRAM.plans.map((p) => (
+                    <div key={`ren-${p.id}`} className="py-2.5 flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-white">{p.name}</p>
+                        <p className="text-[10px] text-emerald-400 font-semibold">
+                          Margen renov. anual*: {formatPEN(p.annualRenewalMarginPerVehicle)}/veh.
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-extrabold text-white">
+                          {formatPEN(p.renewalMonthlyB2B)}/mes
+                        </span>
+                        <span className="text-slate-500 mx-1.5">o</span>
+                        <span className="font-extrabold text-sky-300">
+                          {formatPEN(p.renewalAnnualB2B)}/año
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[10px] text-slate-400 mt-3">
+                  *Margen anual por renovación antes de gastos administrativos y licencia anual de S/ 299.
+                </p>
               </div>
             </div>
           </div>
+
+          {/* CALCULADORA INTERACTIVA COMPLETA DE RENTABILIDAD B2B */}
+          <DistributorCalculator />
         </div>
       </section>
 
       {/* =====================================================================
-          7. APLICACIONES MÓVILES Y CAPACIDADES (A PANTALLA COMPLETA)
+          9. PLATAFORMA Y APPS + MOCKUP DIBUJADO ESTILO APPLE
       ====================================================================== */}
       <section
         id="aplicaciones"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#f5f5f7] border-t border-black/[0.06]"
+        className="w-full py-16 sm:py-22 px-4 sm:px-8 lg:px-14 xl:px-20 bg-[#f5f5f7] border-t border-black/[0.06]"
       >
-        <div className="w-full">
+        <div className="w-full space-y-10">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#0066cc]">
-              Experiencia Móvil y Web
+              Experiencia Móvil y Consola Cloud
             </p>
             <h2 className="mt-1.5 text-3xl sm:text-4xl font-bold text-[#1d1d1f]">
-              Control total en Google Play Store, iPhone y Computadora.
+              Control limpio en Google Play, iPhone y Web.
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#6e6e73]">
-              Recibe alertas sonoras de bolsillo incluso con el celular bloqueado, revisa el
-              historial de viajes y navega hasta tu vehículo en un toque.
+              Software propio desarrollado por Industrias CopAI con notificaciones Push prioritarias,
+              coordenadas de doble precisión e interfaces diferenciadas para particulares, flotas y
+              distribuidores.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Ilustración Técnica 5: Consola Web + iPhone Dibujados */}
+          <PlatformDevicesMockup />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {PLATFORM_CAPABILITIES.map((cap, idx) => {
-              const icons = [
-                Power,
-                Shield,
-                AlertOctagon,
-                Navigation,
-                Users,
-                FileSpreadsheet,
-              ];
+              const icons = [Power, Shield, BellRing, Globe, Users, FileSpreadsheet];
               const IconComponent = icons[idx % icons.length];
               return (
                 <div
                   key={cap.title}
                   className="bg-white rounded-3xl p-6 sm:p-7 border border-black/[0.07]"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#f5f5f7] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-2xl bg-[#f5f5f7] flex items-center justify-center">
                     <IconComponent className="w-5 h-5 text-[#0066cc]" />
                   </div>
                   <h3 className="mt-4 text-lg font-bold text-[#1d1d1f]">{cap.title}</h3>
@@ -1620,20 +1445,19 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          8. PREGUNTAS FRECUENTES Y FORMULARIO DE COTIZACIÓN (WHATSAPP + GMAIL)
+          10. PREGUNTAS FRECUENTES Y CONTACTO COMERCIAL DIRECTO
       ====================================================================== */}
       <section
-        id="preguntas"
-        className="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white border-t border-black/[0.06]"
+        id="contacto"
+        className="w-full py-16 sm:py-22 px-4 sm:px-8 lg:px-14 xl:px-20 bg-white border-t border-black/[0.06]"
       >
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14">
-          {/* Preguntas Frecuentes */}
           <div className="lg:col-span-7">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#0066cc]">
               Preguntas Frecuentes
             </p>
             <h2 className="mt-1.5 text-3xl sm:text-4xl font-bold text-[#1d1d1f]">
-              Respuestas claras antes de instalar.
+              Respuestas claras para clientes y distribuidores.
             </h2>
 
             <div className="mt-7 divide-y divide-black/[0.08] border-y border-black/[0.08]">
@@ -1666,29 +1490,50 @@ export default function App() {
             </div>
           </div>
 
-          {/* Formulario Directo con Envío por WhatsApp o Correo industriascopai@gmail.com */}
           <div className="lg:col-span-5">
             <div className="rounded-3xl bg-[#f5f5f7] border border-black/[0.08] p-6 sm:p-8">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#0066cc]">
-                Contacto Comercial Directo
+                Atención Comercial Nacional
               </span>
               <h3 className="mt-1 text-2xl font-bold text-[#1d1d1f]">
-                Solicita tu cotización o agenda tu instalación
+                Solicita información o únete como distribuidor
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-[#6e6e73]">
-                Completa tus datos y elige si prefieres enviarnos tu solicitud por{' '}
-                <strong className="text-[#1d1d1f]">WhatsApp</strong> o a nuestro correo{' '}
+                Envíanos tu consulta directa por{' '}
+                <strong className="text-[#1d1d1f]">WhatsApp</strong> o a{' '}
                 <strong className="text-[#1d1d1f]">{BRAND_CONFIG.contactEmail}</strong>.
               </p>
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#1d1d1f] mb-1.5">
+                    Tipo de solicitud
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {['Cliente Final (B2C)', 'Socio Distribuidor (B2B)'].map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setQuoteType(opt)}
+                        className={`py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                          quoteType === opt
+                            ? 'bg-[#1d1d1f] text-white border-[#1d1d1f]'
+                            : 'bg-white text-[#1d1d1f] border-black/10 hover:bg-black/5'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-medium text-[#1d1d1f] mb-1">
                     Tu nombre o empresa
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. Juan Pérez / Transportes..."
+                    placeholder="Ej. Carlos Quispe / Transportes..."
                     value={quoteName}
                     onChange={(e) => setQuoteName(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0066cc]"
@@ -1696,11 +1541,11 @@ export default function App() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#1d1d1f] mb-1">
-                    Vehículo(s) a instalar
+                    Vehículo(s) o volumen de kits
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. 1 Camioneta Hilux / 2 Minivanes Sprinter..."
+                    placeholder="Ej. 1 Hilux Seguridad Plus / Pack 5 kits distribuidor..."
                     value={quoteVehicleDesc}
                     onChange={(e) => setQuoteVehicleDesc(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0066cc]"
@@ -1708,11 +1553,11 @@ export default function App() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#1d1d1f] mb-1">
-                    Ciudad o departamento
+                    Ciudad o región (Perú)
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. Lima, Tarapoto, Arequipa, Trujillo..."
+                    placeholder="Ej. Lima, Arequipa, Juliaca, Cusco, Trujillo..."
                     value={quoteCity}
                     onChange={(e) => setQuoteCity(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0066cc]"
@@ -1732,7 +1577,7 @@ export default function App() {
 
                   <a
                     href={buildMailtoUrl(
-                      `Solicitud de Cotización GPS — ${quoteName || 'Cliente Web'}`,
+                      `Consulta ${quoteType} — ${quoteName || 'Industrias CopAI Web'}`,
                       buildDirectContactText()
                     )}
                     className="w-full py-3 rounded-full bg-white hover:bg-black/5 text-[#1d1d1f] border border-black/15 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all"
@@ -1748,7 +1593,7 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          9. FOOTER LIMPIO A PANTALLA COMPLETA (SIN BOTÓN DE SISTEMA)
+          11. FOOTER MINIMALISTA ESTILO APPLE
       ====================================================================== */}
       <footer className="w-full bg-[#f5f5f7] border-t border-black/[0.08] py-10 px-4 sm:px-8 lg:px-14 xl:px-20">
         <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-6 border-b border-black/[0.07]">
@@ -1759,26 +1604,19 @@ export default function App() {
               className="h-8 w-auto object-contain"
             />
             <span className="text-xs text-[#6e6e73]">
-              | Catálogo Comercial de Rastreo Satelital 4G
+              | Tecnología GPS 4G y Red Nacional de Distribuidores
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#6e6e73]">
-            <a href="#vehiculos" className="hover:text-[#1d1d1f]">
-              Vehículos
-            </a>
-            <a href="#tecnologia" className="hover:text-[#1d1d1f]">
-              Equipos Europeos
-            </a>
-            <a href="#planes" className="hover:text-[#1d1d1f]">
-              Planes y Precios
-            </a>
-            <a href="#calculadora" className="hover:text-[#1d1d1f]">
-              Calculadora
-            </a>
+            <a href="#vehiculos" className="hover:text-[#1d1d1f]">Vehículos</a>
+            <a href="#tecnologia" className="hover:text-[#1d1d1f]">Equipos 4G</a>
+            <a href="#planes" className="hover:text-[#1d1d1f]">Planes B2C</a>
+            <a href="#servicios" className="hover:text-[#1d1d1f]">Servicios</a>
             <a href="#socios" className="hover:text-[#1d1d1f] font-semibold text-[#0066cc]">
               Socios B2B
             </a>
+            <a href="#calculadora-b2b" className="hover:text-[#1d1d1f]">Rentabilidad</a>
             <a href={`mailto:${BRAND_CONFIG.contactEmail}`} className="text-[#0066cc] hover:underline">
               {BRAND_CONFIG.contactEmail}
             </a>
@@ -1787,7 +1625,8 @@ export default function App() {
 
         <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6e6e73]">
           <p>
-            © {new Date().getFullYear()} {BRAND_CONFIG.companyName}. Todos los derechos reservados.
+            © {new Date().getFullYear()} {BRAND_CONFIG.companyName} · CopAI GPS ({BRAND_CONFIG.domain}).
+            Todos los derechos reservados.
           </p>
           <p>
             Correo: <strong className="text-[#1d1d1f]">{BRAND_CONFIG.contactEmail}</strong> •
@@ -1797,7 +1636,7 @@ export default function App() {
       </footer>
 
       {/* =====================================================================
-          MODAL INTERACTIVO DE COTIZACIÓN DE PRODUCTO (WHATSAPP + CORREO)
+          MODAL INTERACTIVO DE COTIZACIÓN
       ====================================================================== */}
       {quoteModalProduct && (
         <div
@@ -1811,7 +1650,7 @@ export default function App() {
             <div className="px-6 py-4 bg-[#f5f5f7] border-b border-black/[0.08] flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0066cc]">
-                  Cotizar Producto Seleccionado
+                  Solicitud Comercial
                 </span>
                 <h4 className="font-bold text-base text-[#1d1d1f]">{quoteModalProduct.title}</h4>
               </div>
@@ -1827,7 +1666,7 @@ export default function App() {
             <div className="p-6 space-y-4">
               {quoteModalProduct.priceLabel && (
                 <div className="p-3.5 rounded-2xl bg-[#f5f5f7] text-xs">
-                  <span className="text-[#6e6e73] block">Referencia seleccionada:</span>
+                  <span className="text-[#6e6e73] block">Tarifa de referencia:</span>
                   <span className="font-bold text-[#1d1d1f] text-sm">
                     {quoteModalProduct.priceLabel}
                   </span>
@@ -1849,15 +1688,15 @@ export default function App() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#1d1d1f] mb-1">
-                    Cantidad de vehículos
+                    Cantidad estimada
                   </label>
                   <input
                     type="number"
                     min={1}
-                    max={100}
+                    max={200}
                     value={modalUnitsCount}
                     onChange={(e) =>
-                      setModalUnitsCount(Math.max(1, Math.min(100, Number(e.target.value) || 1)))
+                      setModalUnitsCount(Math.max(1, Math.min(200, Number(e.target.value) || 1)))
                     }
                     className="w-full px-3.5 py-2 rounded-xl bg-white border border-black/15 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#0066cc]"
                   />
@@ -1866,11 +1705,11 @@ export default function App() {
 
               <div>
                 <label className="block text-xs font-medium text-[#1d1d1f] mb-1">
-                  Marca / modelo de tu vehículo (opcional)
+                  Vehículo(s) o detalle (opcional)
                 </label>
                 <input
                   type="text"
-                  placeholder="Ej. Toyota Hilux / Mercedes-Benz Sprinter / Moto..."
+                  placeholder="Ej. Toyota Hilux / Sprinter / Ciudad..."
                   value={modalVehicleDetails}
                   onChange={(e) => setModalVehicleDetails(e.target.value)}
                   className="w-full px-3.5 py-2 rounded-xl bg-white border border-black/15 text-xs sm:text-sm focus:outline-none focus:border-[#0066cc]"
@@ -1885,14 +1724,11 @@ export default function App() {
                   className="w-full py-3.5 px-4 rounded-full bg-[#0066cc] hover:bg-[#0055b3] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-xs"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Enviar Cotización por WhatsApp</span>
+                  <span>Enviar por WhatsApp</span>
                 </a>
 
                 <a
-                  href={buildMailtoUrl(
-                    `Cotización: ${quoteModalProduct.title}`,
-                    buildModalQuoteText()
-                  )}
+                  href={buildMailtoUrl(`Cotización: ${quoteModalProduct.title}`, buildModalQuoteText())}
                   className="w-full py-3 px-4 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all"
                 >
                   <Mail className="w-4 h-4 text-[#0066cc]" />
@@ -1905,7 +1741,7 @@ export default function App() {
       )}
 
       {/* =====================================================================
-          MODAL LIGHTBOX PARA AMPLIAR FICHAS DE EQUIPOS GPS
+          LIGHTBOX PARA AMPLIAR EQUIPOS TELTONIKA
       ====================================================================== */}
       {lightboxImage && (
         <div

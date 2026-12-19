@@ -314,7 +314,7 @@ export function SafeImmobilizerDiagram() {
           Protocolo de Inmovilización Remota Segura
         </span>
         <span className="text-[11px] font-medium text-[#6e6e73]">
-          Sujeto a compatibilidad y validación de instalación vehicular
+          Inmovilización segura · Sujeta a compatibilidad eléctrica y validación vehicular
         </span>
       </div>
 
@@ -390,7 +390,7 @@ export function DistributorPeruFlowIllustration() {
           Modelo Operativo Nacional · Socios Distribuidores Perú
         </span>
         <span className="text-[11px] text-slate-400">
-          Kits configurados + Empaque CopAI + Envío nacional por separado
+          Modalidad A: Equipo Esencial · Modalidad B: Kit Completo · Envío aparte
         </span>
       </div>
 
@@ -417,9 +417,9 @@ export function DistributorPeruFlowIllustration() {
             <polygon points="30,-10 0,4 0,30 30,16" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
             <circle cx="0" cy="-10" r="3.5" fill="#34d399" />
           </g>
-          <text x="100" y="118" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="700">1. Kit Listo CopAI</text>
+          <text x="100" y="118" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="700">1. Esencial o Kit</text>
           <text x="100" y="137" textAnchor="middle" fill="#94a3b8" fontSize="10.5">Teltonika original + SIM IoT</text>
-          <text x="100" y="153" textAnchor="middle" fill="#94a3b8" fontSize="10.5">Pruebas + Plataforma 12m</text>
+          <text x="100" y="153" textAnchor="middle" fill="#94a3b8" fontSize="10.5">Configurado + 12 meses</text>
         </g>
 
         {/* Bloque 2: Envío a todo el Perú */}
@@ -460,7 +460,7 @@ export function DistributorPeruFlowIllustration() {
           </g>
           <text x="101" y="118" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="700">3. Instalas y Vendes</text>
           <text x="101" y="137" textAnchor="middle" fill="#94a3b8" fontSize="10.5">Instalación por tu taller</text>
-          <text x="101" y="153" textAnchor="middle" fill="#94a3b8" fontSize="10.5">Margen bruto S/ 500–910</text>
+          <text x="101" y="153" textAnchor="middle" fill="#94a3b8" fontSize="10.5">Motos, Autos y Empresas</text>
         </g>
 
         {/* Bloque 4: Panel + Renovaciones */}

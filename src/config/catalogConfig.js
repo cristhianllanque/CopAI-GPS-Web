@@ -1,10 +1,18 @@
 /**
  * ============================================================================
- * CATÁLOGO COMERCIAL Y CONFIGURACIÓN DE PRECIOS — INDUSTRIAS COPAI GPS
+ * CATÁLOGO COMERCIAL CENTRALIZADO — INDUSTRIAS CopAI GPS
  * ============================================================================
- * Fuente única de verdad para precios públicos (B2C), mayoristas (B2B),
- * licencias de distribuidor, renovaciones, servicios empresariales adicionales,
- * especificaciones de hardware, categorías vehiculares y FAQ.
+ * Fuente única de verdad para:
+ *  - 4 Categorías comerciales (Motos, Autos/Minivanes, Empresas/Flotas, Distribuidores)
+ *  - Precios públicos B2C (sin precios terminados en 9, 12 meses incluidos)
+ *  - Configurador modular B2C (SOS y bloqueo remoto seguro independientes)
+ *  - Arquitectura de hardware multimarca (Teltonika validado hoy)
+ *  - Programa B2B en 2 modalidades (Equipo Esencial y Kit Completo)
+ *  - Licencia Profesional B2B (S/ 300/año por distribuidor) y Renovaciones B2B
+ *  - Servicios empresariales adicionales disponibles
+ *
+ * NOTA: Nunca almacenar ni exponer costos internos de adquisición ni márgenes
+ * internos de Industrias CopAI en este archivo público.
  */
 
 export const BRAND_CONFIG = {
@@ -15,291 +23,747 @@ export const BRAND_CONFIG = {
   whatsappNumber: '51974342536',
   whatsappDisplay: '+51 974 342 536',
   contactEmail: 'industriascopai@gmail.com',
-  location: 'Perú — Cobertura Nacional 4G Multioperador',
-  tagline: 'Tecnología GPS europea 4G, seguridad vehicular e ingeniería para flotas y distribuidores en todo el Perú.',
-  subTagline:
-    'Rastreo satelital en tiempo real, inmovilización remota segura, vigilancia Anti-Jammer RF 24/7, Modo Resguardo 20 m individual, detección de choques y alerta de sabotaje. Soluciones llave en mano para clientes finales, empresas y socios distribuidores a nivel nacional.',
+  location: 'Perú — Cobertura Nacional 4G',
+  tagline: 'Rastreo vehicular 4G, seguridad avanzada y programa nacional de distribuidores en todo el Perú.',
   apps: {
     googlePlayStatus: 'App oficial en Google Play Store (Android)',
-    iosStatus: 'Web App Nativa para iPhone & iPad (iOS)',
-    webPlatformStatus: 'Consola Web Cloud 24/7 en industriascopai.com',
+    iosStatus: 'Web App para iPhone & iPad (iOS)',
+    webPlatformStatus: 'Consola Web Cloud 24/7',
   },
 };
 
 /**
- * 1. PLANES B2C — CLIENTES FINALES (Precios oficiales en Soles - PEN)
- * Todos los planes incluyen: equipo Teltonika 4G original, instalación estándar,
- * accesorios correspondientes, configuración, SIM IoT y acceso a la plataforma
- * durante los primeros 12 meses.
+ * Highlights comerciales clave para la página principal (Sección 11)
  */
-export const PRICING_PLANS = [
+export const HERO_COMMERCIAL_HIGHLIGHTS = [
   {
-    id: 'personal',
-    name: 'CopAI GPS Personal',
-    shortName: 'Personal',
-    hardwareModel: 'Teltonika FMC920 4G',
-    hardwareCode: 'Teltonika FMC920 4G LTE · Compacto',
-    tag: 'Rastreo Esencial · Autos, Motos y Familias',
-    featured: false,
-    highlightBadge: null,
-    includesEngineCut: false,
-    includesSosButton: false,
-    firstYearTotal: 899,
-    renewalAnnualPrice: 390,
-    monthlyRenewalEquivalent: 32.5,
-    priceUnitLabel: 'por vehículo',
-    summaryIncludes:
-      'Incluye equipo Teltonika FMC920 4G, instalación estándar, accesorios, configuración, SIM IoT y plataforma los primeros 12 meses.',
+    id: 'motos',
+    label: 'GPS para motos desde',
+    priceText: 'S/ 550',
+    sublabel: '12 meses incluidos',
+    href: '#configurador-b2c',
+  },
+  {
+    id: 'autos',
+    label: 'GPS para autos y minivanes desde',
+    priceText: 'S/ 750',
+    sublabel: '12 meses incluidos',
+    href: '#configurador-b2c',
+  },
+  {
+    id: 'seguridad',
+    label: 'Seguridad avanzada para autos desde',
+    priceText: 'S/ 1,000',
+    sublabel: 'Con inmovilización segura',
+    href: '#planes',
+  },
+  {
+    id: 'distribuidor',
+    label: 'Conviértete en distribuidor desde',
+    priceText: 'S/ 260',
+    sublabel: 'por equipo · B2B Perú',
+    href: '#socios',
+    accent: true,
+  },
+];
+
+/**
+ * 2. CUATRO CATEGORÍAS COMERCIALES OFICIALES
+ * Nota: Una minivan de 16 pasajeros NO se clasifica automáticamente como Empresarial;
+ * pertenece a Autos y transporte de pasajeros y elige plan según funcionalidades requeridas.
+ */
+export const COMMERCIAL_CATEGORIES = [
+  {
+    id: 'motos',
+    badge: 'Categoría 1 · Desde S/ 550',
+    title: 'Motocicletas y Mototaxis',
+    subtitle: 'Motocicletas lineales, delivery, ruta y mototaxis',
     description:
-      'Rastreo vehicular satelital 4G de precisión europea con aplicación móvil, plataforma web, historial de rutas limpio, geocercas / Modo Resguardo y alertas compatibles 24/7.',
-    multiVehicleNote:
-      'Compatible con cuentas familiares multi-vehículo (hasta 3 usuarios independientes sin costo adicional).',
+      'Soluciones compactas con 12 meses incluidos, alertas compatibles, Modo Resguardo 20 m y opción independiente de botón SOS o inmovilización segura, considerando protección ambiental contra humedad.',
+    examples: [
+      'Motocicletas urbanas, de ruta y delivery',
+      'Mototaxis de transporte urbano',
+      'Cuatrimotos y vehículos livianos',
+    ],
+    image: '/images/vehiculo-moto.jpg',
+    startingPrice: 550,
+    recommendedText: 'Moto Personal S/ 550 · Plus S/ 700 · Total S/ 800',
+    specNote: 'Protección ambiental contra humedad y validación eléctrica previa',
+    ctaHref: '#configurador-b2c',
+    defaultConfigVehicle: 'moto',
+  },
+  {
+    id: 'autos_transporte',
+    badge: 'Categoría 2 · Desde S/ 750',
+    title: 'Autos, Camionetas, Taxis, SUV y Minivanes',
+    subtitle: 'Uso particular, familiar y transporte de pasajeros (incluye minivanes de 16 pasajeros)',
+    description:
+      'Elige exactamente las funciones que necesitas sin pagar de más: una minivan de 16 pasajeros puede operar con plan Personal, Personal SOS, Seguridad Plus o Seguridad Total según los requerimientos de seguridad.',
+    examples: [
+      'Autos particulares, SUVs, Pick-Up 4x4 y Taxis',
+      'Minivanes de 16 pasajeros (Sprinter, Master, Hiace, H1)',
+      'Cuentas familiares multi-vehículo (hasta 3 usuarios)',
+    ],
+    image: '/images/vehiculo-camioneta-particular.jpg',
+    startingPrice: 750,
+    recommendedText: 'Personal S/ 750 · Plus S/ 1,000 · Total S/ 1,100',
+    specNote: '10–30V DC · Plan según funcionalidad, no por tamaño del vehículo',
+    ctaHref: '#configurador-b2c',
+    defaultConfigVehicle: 'auto',
+  },
+  {
+    id: 'empresas_flotas',
+    badge: 'Categoría 3 · S/ 1,300 por unidad',
+    title: 'Empresas y Flotas Vehiculares',
+    subtitle: 'Administración corporativa, roles, reportes y camiones 12V/24V',
+    description:
+      'Pensado para empresas que requieren gestión centralizada multi-flota, permisos diferenciados (Gerente, Operador y Propietario individual), botón SOS, inmovilización segura y reportes Excel/PDF con Teltonika FMC130.',
+    examples: [
+      'Empresas de transporte de carga y pasajeros',
+      'Camiones, tráileres y maquinaria 12V / 24V',
+      'Flotas con supervisión por roles y auditoría de eventos',
+    ],
+    image: '/images/flota-mercedes-sprinter.jpg',
+    startingPrice: 1300,
+    recommendedText: 'Plan Empresarial S/ 1,300 · Renovación S/ 590/año',
+    specNote: 'Teltonika FMC130 · Administración empresarial y reportes',
+    ctaHref: '#empresas',
+    defaultConfigVehicle: 'auto',
+  },
+  {
+    id: 'socios_distribuidores',
+    badge: 'Categoría 4 · Desde S/ 260/equipo',
+    title: 'Socios Distribuidores Nacionales (B2B)',
+    subtitle: 'Dos modalidades flexibles: Equipo Esencial o Kit Completo',
+    description:
+      'Desarrolla tu propio negocio de rastreo GPS en cualquier ciudad del Perú con equipos Teltonika originales configurados, SIM IoT y 12 meses de plataforma, panel independiente y renovaciones mayoristas.',
+    examples: [
+      'Modalidad A: Equipo Esencial desde S/ 260 (FMC920) / S/ 320 (FMC130)',
+      'Modalidad B: Kits Completos Moto, Auto y Empresarial desde S/ 330',
+      'Licencia profesional S/ 300/año (1er año gratis por promo o ≥ 5 equipos)',
+    ],
+    image: '/images/vehiculo-camion-trailer.jpg',
+    startingPrice: 260,
+    recommendedText: 'Equipo Esencial S/ 260 · Kits Completos desde S/ 330',
+    specNote: 'Envíos a todo el Perú · Simulador de rentabilidad incluido',
+    ctaHref: '#socios',
+    defaultConfigVehicle: null,
+  },
+];
+
+/**
+ * 3. PRECIOS PÚBLICOS B2C (CLIENTES FINALES)
+ * Todos los precios iniciales incluyen: GPS, instalación estándar compatible,
+ * configuración, SIM IoT y acceso a la plataforma durante los primeros 12 meses.
+ */
+export const B2C_AUTO_PLANS = [
+  {
+    id: 'auto_personal',
+    code: 'personal',
+    name: 'Personal',
+    category: 'auto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 750,
+    annualRenewal: 310,
+    includesSos: false,
+    includesImmobilizer: false,
+    includesEnterpriseAdmin: false,
+    featured: false,
+    tag: 'Base esencial · Autos, SUV y Minivanes',
+    summary:
+      'Rastreo 4G en tiempo real, App móvil, consola web, historial preciso, geocercas / Modo Resguardo 20 m y alertas compatibles por 12 meses.',
     features: [
-      'Terminal original Teltonika FMC920 4G LTE con batería interna de respaldo',
-      'Instalación estándar oculta, accesorios, configuración y SIM IoT por 12 meses',
-      'Rastreo satelital en vivo en App Android, Web App iPhone (iOS) y plataforma web',
-      'Historial de rutas con filtro anti-telaraña, paradas, kilometraje y horas motor',
-      'Geocercas y Modo Resguardo 20 m individual con aviso "¿Fuiste tú?" al encender',
-      'Alertas compatibles: Anti-Jammer RF 24/7, Sabotaje de batería, Choque/Caída y Velocidad',
-      'Hasta 3 usuarios familiares independientes por cuenta particular',
+      'Equipo original Teltonika FMC920 4G + instalación estándar compatible',
+      'Configuración, SIM IoT y plataforma web/móvil incluidos por 12 meses',
+      'Rastreo en vivo, historial anti-telaraña, paradas y kilometraje',
+      'Modo Resguardo 20 m individual ("¿Fuiste tú?"), Anti-Jammer RF 24/7 y Sabotaje',
+      'Hasta 3 usuarios familiares independientes en cuentas particulares',
     ],
   },
   {
-    id: 'seguridad_plus',
-    name: 'CopAI GPS Seguridad Plus',
-    shortName: 'Seguridad Plus',
-    hardwareModel: 'Teltonika FMC920 4G',
-    hardwareCode: 'Teltonika FMC920 4G LTE + Inmovilización Segura',
-    tag: 'Más Elegido · Inmovilización Remota Segura',
-    featured: true,
-    highlightBadge: 'Más Solicitado · Seguridad Activa',
-    includesEngineCut: true,
-    includesSosButton: false,
-    firstYearTotal: 1249,
-    renewalAnnualPrice: 490,
-    monthlyRenewalEquivalent: 40.8,
-    priceUnitLabel: 'por vehículo',
-    summaryIncludes:
-      'Incluye equipo Teltonika FMC920 4G, kit de inmovilización segura, instalación estándar, configuración, SIM IoT y plataforma los primeros 12 meses.',
-    description:
-      'Todas las funcionalidades del plan Personal más bloqueo remoto seguro de motor y funciones avanzadas de seguridad para máxima protección antirobo.',
-    multiVehicleNote:
-      'Inmovilización remota segura sujeta a compatibilidad eléctrica y validación de instalación vehicular.',
+    id: 'auto_personal_sos',
+    code: 'personal_sos',
+    name: 'Personal SOS',
+    category: 'auto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 850,
+    annualRenewal: 350,
+    includesSos: true,
+    includesImmobilizer: false,
+    includesEnterpriseAdmin: false,
+    featured: false,
+    tag: 'Auxilio prioritario · Sin bloqueo remoto',
+    summary:
+      'Todas las funciones del plan Personal más pulsador físico SOS oculto en cabina con sirena prioritaria de emergencia.',
     features: [
-      'Todo lo incluido en el plan CopAI GPS Personal (Teltonika FMC920 4G + 12 meses)',
-      'Bloqueo remoto seguro desde celular/web con contraseña obligatoria (vía GPRS sin SMS)',
-      'Protección vial activa: impide ejecutar el bloqueo si la unidad supera los 20 km/h',
-      'Instalación automotriz con relé de seguridad NC y validación técnica previa',
-      'Historial auditable de comandos de bloqueo y desbloqueo de motor',
-      'Funciones avanzadas de seguridad: Modo Resguardo 20 m, Anti-Jammer RF 24/7 y Sabotaje',
-      'Notificaciones Push prioritarias en Android, iPhone (iOS) y Web incluso con pantalla bloqueada',
+      'Todo lo incluido en el plan Personal (12 meses completos)',
+      'Botón físico SOS instalado discretamente en cabina (validado según modelo)',
+      'Alerta prioritaria con sirena fuerte y ubicación exacta en vivo',
+      'Ideal para taxis, minivanes de pasajeros y vehículos familiares',
+    ],
+  },
+  {
+    id: 'auto_seguridad_plus',
+    code: 'seguridad_plus',
+    name: 'Seguridad Plus',
+    category: 'auto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 1000,
+    annualRenewal: 490,
+    includesSos: false,
+    includesImmobilizer: true,
+    includesEnterpriseAdmin: false,
+    featured: true,
+    highlightBadge: 'Seguridad Avanzada',
+    tag: 'Inmovilización segura · Sin botón SOS',
+    summary:
+      'Todas las funciones del plan Personal más bloqueo remoto como inmovilización segura del vehículo desde tu celular.',
+    features: [
+      'Todo lo incluido en el plan Personal (12 meses completos)',
+      'Inmovilización remota segura con contraseña y validación vial ≤ 20 km/h',
+      'Relé automotriz seguro, zócalo y diodo de protección instalados',
+      'Sujeto a compatibilidad eléctrica y validación técnica del vehículo',
+    ],
+  },
+  {
+    id: 'auto_seguridad_total',
+    code: 'seguridad_total',
+    name: 'Seguridad Total',
+    category: 'auto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 1100,
+    annualRenewal: 530,
+    includesSos: true,
+    includesImmobilizer: true,
+    includesEnterpriseAdmin: false,
+    featured: false,
+    highlightBadge: 'Máxima Protección Personal',
+    tag: 'Botón SOS + Inmovilización segura',
+    summary:
+      'Protección completa para autos, camionetas, taxis y minivanes: combina Personal, Botón SOS e inmovilización remota segura.',
+    features: [
+      'Todo lo incluido en Seguridad Plus (inmovilización segura + 12 meses)',
+      'Botón físico SOS oculto en cabina con alerta prioritaria de sirena',
+      'Auditoría completa de alertas y comandos de bloqueo/desbloqueo',
+      'Compatible con autos, camionetas 4x4, taxis y minivanes de pasajeros',
     ],
   },
   {
     id: 'empresarial',
-    name: 'CopAI GPS Empresarial',
-    shortName: 'Empresarial',
-    hardwareModel: 'Teltonika FMC130 4G',
-    hardwareCode: 'Teltonika FMC130 4G LTE Industrial · 12 Pines',
-    tag: 'Flotas, Minivanes, Camiones 24V y Empresas',
+    code: 'empresarial',
+    name: 'Empresarial',
+    category: 'empresa',
+    hardwareModel: 'Teltonika FMC130',
+    initialPrice: 1300,
+    annualRenewal: 590,
+    includesSos: true,
+    includesImmobilizer: true,
+    includesEnterpriseAdmin: true,
     featured: false,
-    highlightBadge: 'Hardware Industrial + SOS',
-    includesEngineCut: true,
-    includesSosButton: true,
-    firstYearTotal: 1499,
-    renewalAnnualPrice: 590,
-    monthlyRenewalEquivalent: 49.2,
-    priceUnitLabel: 'por vehículo',
-    summaryIncludes:
-      'Incluye equipo industrial Teltonika FMC130 4G, kit de bloqueo remoto seguro, botón SOS físico, instalación estándar, SIM IoT y plataforma por 12 meses.',
-    description:
-      'Todas las funcionalidades de Seguridad Plus más terminal industrial FMC130 (12V/24V nativo), botón físico SOS en cabina y permisos de administración empresarial.',
-    multiVehicleNote:
-      'Incluye gestión de roles (Gerente, Operador y Propietario individual) y reportes consolidados en Excel y PDF.',
+    highlightBadge: 'Gestión de Flotas · FMC130',
+    tag: 'Empresas, Flotas y Proyectos 12V/24V',
+    summary:
+      'Se diferencia de Seguridad Total por incorporar hardware industrial FMC130 y administración empresarial con roles, permisos y reportes consolidados.',
     features: [
-      'Todo lo incluido en Seguridad Plus con hardware industrial Teltonika FMC130 4G (12 pines)',
-      'Soporte eléctrico nativo 10–30 V DC (ideal para minivanes, camiones y maquinaria 12V/24V)',
-      'Botón físico SOS oculto en cabina con alerta prioritaria de sirena y ubicación exacta',
-      'Bloqueo remoto seguro sujeto a compatibilidad y validación técnica del vehículo',
-      'Permisos de administración empresarial: Gerente, Operadores y Propietarios por unidad',
-      'Reportes gerenciales exportables en Excel y PDF (kilometraje, horas de motor y alertas)',
-      'Memoria interna offline (hasta 220,000 registros) para rutas en carretera y provincia',
+      'Terminal industrial Teltonika FMC130 4G (12 pines · 10–30V DC nativo)',
+      'Incluye rastreo 4G, botón SOS físico e inmovilización remota segura',
+      'Administración empresarial: roles Gerente, Operador y Propietario individual',
+      'Panel multi-flota, auditoría de atención de alertas y reportes Excel / PDF',
+      'Memoria interna offline (hasta 220,000 registros) para rutas en carretera',
+    ],
+  },
+];
+
+export const B2C_MOTO_PLANS = [
+  {
+    id: 'moto_personal',
+    code: 'moto_personal',
+    name: 'Moto Personal',
+    category: 'moto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 550,
+    annualRenewal: 300,
+    includesSos: false,
+    includesImmobilizer: false,
+    featured: false,
+    tag: 'Entrada inteligente · Motos y Mototaxis',
+    summary:
+      'Rastreo satelital 4G compacto con detección de caídas, Modo Resguardo 20 m, sabotaje de batería y 12 meses de servicio.',
+    features: [
+      'GPS 4G compacto + instalación estándar considerando protección contra humedad',
+      'Configuración, SIM IoT y plataforma web/móvil durante los primeros 12 meses',
+      'Detección calibrada de caídas/impactos y alerta por corte de batería',
+      'Modo Resguardo 20 m contra levante o remolque no autorizado',
+    ],
+  },
+  {
+    id: 'moto_personal_sos',
+    code: 'moto_personal_sos',
+    name: 'Moto Personal SOS',
+    category: 'moto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 650,
+    annualRenewal: 340,
+    includesSos: true,
+    includesImmobilizer: false,
+    featured: false,
+    tag: 'Auxilio inmediato en ruta',
+    summary:
+      'Todas las funciones de Moto Personal más botón SOS discreto (validado según modelo de equipo y motocicleta).',
+    features: [
+      'Todo lo incluido en Moto Personal (12 meses completos)',
+      'Pulsador físico SOS con alerta de sirena prioritaria y ubicación exacta',
+      'Instalación discreta protegida frente a humedad y vibración',
+    ],
+  },
+  {
+    id: 'moto_seguridad_plus',
+    code: 'moto_seguridad_plus',
+    name: 'Moto Seguridad Plus',
+    category: 'moto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 700,
+    annualRenewal: 350,
+    includesSos: false,
+    includesImmobilizer: true,
+    featured: true,
+    highlightBadge: 'Más Elegido en Motos',
+    tag: 'Con inmovilización segura',
+    summary:
+      'Todas las funciones de Moto Personal más bloqueo remoto como inmovilización segura para evitar arranques no autorizados.',
+    features: [
+      'Todo lo incluido en Moto Personal (12 meses completos)',
+      'Inmovilización remota segura desde celular (clave + regla ≤ 20 km/h)',
+      'Relé, zócalo y diodo instalados según compatibilidad eléctrica de la moto',
+    ],
+  },
+  {
+    id: 'moto_seguridad_total',
+    code: 'moto_seguridad_total',
+    name: 'Moto Seguridad Total',
+    category: 'moto',
+    hardwareModel: 'Teltonika FMC920',
+    initialPrice: 800,
+    annualRenewal: 390,
+    includesSos: true,
+    includesImmobilizer: true,
+    featured: false,
+    highlightBadge: 'Protección Completa Moto',
+    tag: 'Botón SOS + Inmovilización segura',
+    summary:
+      'Máxima cobertura para motocicletas y mototaxis: rastreo 4G, botón SOS e inmovilización remota segura con 12 meses incluidos.',
+    features: [
+      'Todo lo incluido en Moto Seguridad Plus (12 meses completos)',
+      'Pulsador físico SOS + inmovilización segura con validación técnica previa',
+      'Protección ambiental contra humedad, detección de caídas y Modo Resguardo',
     ],
   },
 ];
 
 /**
- * 2, 3, 4 y 5. PROGRAMA B2B — SOCIOS DISTRIBUIDORES A NIVEL NACIONAL
+ * 4. PARÁMETROS DEL CONFIGURADOR MODULAR B2C
+ */
+export const B2C_CONFIGURATOR_RULES = {
+  auto: {
+    label: 'Autos, Camionetas, Taxis, SUV y Minivanes',
+    shortLabel: 'Autos y Transporte',
+    hardwareModel: 'Teltonika FMC920',
+    baseInitialPrice: 750,
+    baseAnnualRenewal: 310,
+    sosInitialAddon: 100,
+    sosAnnualAddon: 40,
+    immobilizerInitialAddon: 250,
+    immobilizerAnnualAddon: 180,
+    enterprisePlan: {
+      name: 'Empresarial',
+      hardwareModel: 'Teltonika FMC130',
+      initialPrice: 1300,
+      annualRenewal: 590,
+    },
+    subtypes: [
+      'Auto / Sedán / Hatchback',
+      'Camioneta Pick-Up / SUV',
+      'Minivan 16 pasajeros (Sprinter / Master / Hiace)',
+      'Taxi / Transporte de pasajeros',
+      'Vehículo de flota / Camión 24V',
+    ],
+  },
+  moto: {
+    label: 'Motocicletas y Mototaxis',
+    shortLabel: 'Motocicletas',
+    hardwareModel: 'Teltonika FMC920',
+    baseInitialPrice: 550,
+    baseAnnualRenewal: 300,
+    sosInitialAddon: 100,
+    sosAnnualAddon: 40,
+    immobilizerInitialAddon: 150,
+    immobilizerAnnualAddon: 50,
+    subtypes: [
+      'Motocicleta lineal urbana / ruta',
+      'Motocicleta delivery / mensajería',
+      'Mototaxi',
+      'Cuatrimoto / vehículo compacto',
+    ],
+  },
+};
+
+/**
+ * 5. ARQUITECTURA DE CATÁLOGO MULTIMARCA (Solo modelos validados publicados)
+ */
+export const HARDWARE_BRANDS = [
+  {
+    id: 'teltonika',
+    name: 'Teltonika Telematics',
+    origin: 'Fabricado en Europa (Lituania)',
+    status: 'validated',
+    isPrimary: true,
+    description:
+      'Fabricante europeo líder mundial en telemetría vehicular. Todos los modelos publicados cuentan con integración, conectividad 4G y validación técnica completa en CopAI GPS.',
+    models: [
+      {
+        id: 'fmc920',
+        brandId: 'teltonika',
+        validationStatus: 'validated',
+        badge: 'Planes Personal, SOS, Plus y Total',
+        modelTitle: 'Teltonika FMC920 4G',
+        referenceCode: 'Terminal Europeo 4G LTE · 5 Pines',
+        origin: 'Fabricado en Europa (Lituania)',
+        image: '/images/fmc920-copai.jpg',
+        supportedCategories: ['auto', 'moto'],
+        supportedCapabilities: { sos: true, safeImmobilizer: true },
+        environmentalNote:
+          'En motocicletas y mototaxis la instalación considera protección adicional contra humedad, polvo y condiciones ambientales.',
+        idealFor: 'Autos, camionetas, taxis, SUV, minivanes y motocicletas (según compatibilidad y validación técnica)',
+        highlights: [
+          { label: 'Conectividad', value: '4G LTE Cat 1 + SIM IoT Multioperador Nacional' },
+          { label: 'Rango Eléctrico', value: '10 – 30 V DC (Compatible 12V y 24V)' },
+          { label: 'Funciones Validadas', value: 'Rastreo, Resguardo 20 m, SOS e Inmovilización segura' },
+          { label: 'Batería de Respaldo', value: 'Li-Ion 3.7V 170 mAh integrada (alerta sabotaje)' },
+          { label: 'Dimensiones', value: '79 × 43 × 12 mm (Ultradelgado)' },
+          { label: 'Seguridad Activa', value: 'Ignición, Remolque, Choque/Caída y Anti-Jammer RF 24/7' },
+        ],
+      },
+      {
+        id: 'fmc130',
+        brandId: 'teltonika',
+        validationStatus: 'validated',
+        badge: 'Empresarial y Proyectos con Expansión',
+        modelTitle: 'Teltonika FMC130 4G',
+        referenceCode: 'Terminal Industrial 4G LTE · 12 Pines',
+        origin: 'Fabricado en Europa (Lituania)',
+        image: '/images/fmc130-copai.jpg',
+        supportedCategories: ['auto', 'empresa'],
+        supportedCapabilities: { sos: true, safeImmobilizer: true },
+        environmentalNote:
+          'Arquitectura industrial de 12 pines preparada para flotas exigentes, sistemas 12V/24V y proyectos con mayores necesidades de expansión.',
+        idealFor: 'Empresas de transporte, flotas corporativas, camiones 24V y proyectos que requieran expansión',
+        highlights: [
+          { label: 'Conectividad', value: '4G LTE Cat 1 + Bluetooth LE 4.0' },
+          { label: 'Rango Eléctrico', value: '10 – 30 V DC industrial (12V y 24V nativo)' },
+          { label: 'Entradas / Salidas', value: '12 Pines: Ignición + SOS dedicado + DOUT1 + expansión' },
+          { label: 'Seguridad Activa', value: 'Anti-Jammer RF 24/7, Choque calibrado, Remolque y Sabotaje' },
+          { label: 'Batería de Respaldo', value: 'Li-Ion 3.7V 170 mAh con aviso inmediato de corte' },
+          { label: 'Memoria Offline', value: 'Hasta 220,000 registros históricos en zonas sin señal' },
+        ],
+      },
+    ],
+  },
+];
+
+export const VALIDATED_HARDWARE_MODELS = HARDWARE_BRANDS.flatMap((brand) =>
+  brand.models.filter((m) => m.validationStatus === 'validated')
+);
+
+/**
+ * 6, 7, 8 y 9. PROGRAMA DE SOCIOS DISTRIBUIDORES B2B
  */
 export const DISTRIBUTOR_PROGRAM = {
   badge: 'Programa Nacional de Socios Distribuidores B2B',
-  title: 'Distribuye tecnología CopAI GPS en tu ciudad con márgenes reales y marca propia.',
+  title: 'Distribuye CopAI GPS en tu región desde S/ 260 por equipo.',
   subtitle:
-    'Inicia o escala tu negocio de seguridad vehicular en cualquier región del Perú. Te entregamos kits Teltonika 4G originales pre-configurados, probados, con SIM IoT, plataforma por 12 meses y empaque profesional de Industrias CopAI.',
+    'Dos modalidades diseñadas para adaptarse a tu taller o empresa: adquiere solo el Equipo Esencial si ya manejas tus propios materiales, o el Kit Completo listo para instalar con accesorios compatibles.',
+  defaultShippingReference: 15,
   license: {
-    annualPrice: 299,
+    annualPrice: 300,
     freeMinUnits: 5,
     launchPromoSlots: 3,
-    billingNote: 'La licencia profesional de S/ 299 anuales se cobra por distribuidor, no por vehículo.',
-    renewalNote: 'A partir del segundo año, todos los distribuidores renuevan su licencia por S/ 299 anuales.',
+    scopeDescription:
+      'Habilita el acceso al panel independiente de distribuidores, gestión de clientes, stock de dispositivos y control de renovaciones.',
+    billingNote:
+      'La licencia profesional de S/ 300 anuales se cobra por distribuidor, no por vehículo. Es independiente de las renovaciones individuales de cada unidad.',
+    renewalNote:
+      'Desde el segundo año, todos los distribuidores renuevan su licencia profesional por S/ 300 anuales.',
   },
-  kitIncludes: [
-    'GPS Teltonika 4G original (FMC920 o FMC130 según plan)',
-    'Accesorios correspondientes al plan (arnés, kit de relé y/o botón SOS)',
-    'Configuración completa y pruebas técnicas previas al despacho',
-    'SIM IoT activa y acceso a plataforma CopAI GPS durante los primeros 12 meses',
-    'Empaque comercial profesional de Industrias CopAI',
-  ],
-  logisticsNote:
-    'La instalación es responsabilidad del distribuidor. El costo de envío nacional se cotiza por separado según destino y volumen.',
-  plans: [
-    {
-      id: 'personal',
-      name: 'Personal',
-      equipment: 'Teltonika FMC920 4G',
-      accessories: 'Equipo + arnés + SIM IoT + plataforma 12 meses + empaque CopAI',
-      wholesalePrice: 399,
-      suggestedPublicPrice: 899,
-      renewalMonthlyB2B: 20,
-      renewalAnnualB2B: 199,
-      suggestedRenewalB2C: 390,
-      grossMarginPerSale: 500, // 899 - 399
-      estimatedOperatingMargin: 390, // descontando instalación, movilidad y envío individual ref. S/ 110
-      defaultInstallAndMobilityCost: 90,
-      defaultUnitShippingEstimate: 20,
-      annualRenewalMarginPerVehicle: 191, // 390 - 199
-    },
-    {
-      id: 'seguridad_plus',
-      name: 'Seguridad Plus',
-      equipment: 'Teltonika FMC920 4G + Kit Bloqueo',
-      accessories: 'Equipo + kit relé automotriz + SIM IoT + plataforma 12 meses + empaque CopAI',
-      wholesalePrice: 489,
-      suggestedPublicPrice: 1249,
-      renewalMonthlyB2B: 25,
-      renewalAnnualB2B: 249,
-      suggestedRenewalB2C: 490,
-      grossMarginPerSale: 760, // 1249 - 489
-      estimatedOperatingMargin: 580, // descontando instalación, movilidad y envío individual ref. S/ 180
-      defaultInstallAndMobilityCost: 160,
-      defaultUnitShippingEstimate: 20,
-      annualRenewalMarginPerVehicle: 241, // 490 - 249
-    },
-    {
-      id: 'empresarial',
-      name: 'Empresarial',
-      equipment: 'Teltonika FMC130 4G + Bloqueo + SOS',
-      accessories: 'Equipo industrial 12 pines + kit relé + botón SOS + SIM IoT + plataforma 12 meses + empaque CopAI',
-      wholesalePrice: 589,
-      suggestedPublicPrice: 1499,
-      renewalMonthlyB2B: 30,
-      renewalAnnualB2B: 299,
-      suggestedRenewalB2C: 590,
-      grossMarginPerSale: 910, // 1499 - 589
-      estimatedOperatingMargin: 690, // descontando instalación, movilidad y envío individual ref. S/ 220
-      defaultInstallAndMobilityCost: 200,
-      defaultUnitShippingEstimate: 20,
-      annualRenewalMarginPerVehicle: 291, // 590 - 299
-    },
-  ],
+  essentialMode: {
+    id: 'esencial',
+    title: 'Modalidad A: Equipo Esencial',
+    subtitle: 'Orientado a distribuidores e instaladores que disponen de sus propios materiales.',
+    includes: [
+      'GPS Teltonika original',
+      'SIM IoT activada',
+      'Configuración técnica y registro en plataforma',
+      'Acceso a plataforma y conectividad durante los primeros 12 meses',
+    ],
+    excludes:
+      'No incluye accesorios adicionales de instalación, relés, botones SOS, mano de obra ni envío.',
+    warningCalculator:
+      'Advertencia (Modalidad Equipo Esencial): Esta estimación NO incluye los accesorios de instalación (relés, zócalos, diodos, botones SOS, cables, fusibles) ni mano de obra necesarios para entregar un servicio instalado al cliente final.',
+    products: [
+      {
+        id: 'ess_fmc920',
+        name: 'Teltonika FMC920',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 260,
+        compatiblePlanIds: [
+          'auto_personal',
+          'auto_sos',
+          'auto_plus',
+          'auto_total',
+          'moto_personal',
+          'moto_sos',
+          'moto_plus',
+          'moto_total',
+        ],
+        defaultTargetPlanId: 'auto_personal',
+        description: 'Compatible con planes Moto y Auto (Personal, SOS, Plus y Total según accesorios propios y validación).',
+      },
+      {
+        id: 'ess_fmc130',
+        name: 'Teltonika FMC130',
+        hardwareModel: 'Teltonika FMC130',
+        distributorPrice: 320,
+        compatiblePlanIds: ['empresarial', 'auto_total', 'auto_plus', 'auto_sos', 'auto_personal'],
+        defaultTargetPlanId: 'empresarial',
+        description: 'Hardware industrial de 12 pines para proyectos empresariales y flotas 12V/24V.',
+      },
+    ],
+  },
+  kitMode: {
+    id: 'kit',
+    title: 'Modalidad B: Kit Completo',
+    subtitle: 'Incluye el equipo esencial más los accesorios correspondientes a cada modalidad.',
+    logisticsNote:
+      'Los materiales concretos se ajustan al vehículo y a la compatibilidad técnica. El distribuidor realiza la instalación. El envío se cotiza por separado.',
+    accessoryTiers: [
+      { tier: 'Personal', detail: 'Materiales de alimentación y protección eléctrica compatibles.' },
+      { tier: 'SOS', detail: 'Materiales del Personal más pulsador SOS y accesorios correspondientes.' },
+      { tier: 'Plus', detail: 'Materiales del Personal más relé, zócalo y diodo de protección.' },
+      { tier: 'Total', detail: 'Materiales del Personal más sistema SOS y accesorios de inmovilización.' },
+      { tier: 'Empresarial', detail: 'Teltonika FMC130 y accesorios de seguridad correspondientes.' },
+    ],
+    products: [
+      {
+        id: 'moto_personal',
+        group: 'moto',
+        name: 'Moto Personal',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 360,
+        suggestedPublicPrice: 550,
+        renewalMonthlyB2B: 15,
+        renewalAnnualB2B: 150,
+        renewalAnnualPublic: 300,
+        accessoriesSummary: 'Equipo esencial + alimentación y protección eléctrica compatible',
+      },
+      {
+        id: 'moto_sos',
+        group: 'moto',
+        name: 'Moto SOS',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 400,
+        suggestedPublicPrice: 650,
+        renewalMonthlyB2B: 17,
+        renewalAnnualB2B: 170,
+        renewalAnnualPublic: 340,
+        accessoriesSummary: 'Materiales Personal + pulsador SOS y accesorios',
+      },
+      {
+        id: 'moto_plus',
+        group: 'moto',
+        name: 'Moto Plus',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 420,
+        suggestedPublicPrice: 700,
+        renewalMonthlyB2B: 20,
+        renewalAnnualB2B: 180,
+        renewalAnnualPublic: 350,
+        accessoriesSummary: 'Materiales Personal + relé, zócalo y diodo de protección',
+      },
+      {
+        id: 'moto_total',
+        group: 'moto',
+        name: 'Moto Total',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 460,
+        suggestedPublicPrice: 800,
+        renewalMonthlyB2B: 22,
+        renewalAnnualB2B: 200,
+        renewalAnnualPublic: 390,
+        accessoriesSummary: 'Materiales Personal + sistema SOS + accesorios de inmovilización',
+      },
+      {
+        id: 'auto_personal',
+        group: 'auto',
+        name: 'Auto Personal',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 330,
+        suggestedPublicPrice: 750,
+        renewalMonthlyB2B: 15,
+        renewalAnnualB2B: 150,
+        renewalAnnualPublic: 310,
+        accessoriesSummary: 'Equipo esencial + alimentación y protección eléctrica compatible',
+      },
+      {
+        id: 'auto_sos',
+        group: 'auto',
+        name: 'Auto SOS',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 370,
+        suggestedPublicPrice: 850,
+        renewalMonthlyB2B: 17,
+        renewalAnnualB2B: 170,
+        renewalAnnualPublic: 350,
+        accessoriesSummary: 'Materiales Personal + pulsador SOS y accesorios',
+      },
+      {
+        id: 'auto_plus',
+        group: 'auto',
+        name: 'Auto Plus',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 430,
+        suggestedPublicPrice: 1000,
+        renewalMonthlyB2B: 25,
+        renewalAnnualB2B: 250,
+        renewalAnnualPublic: 490,
+        accessoriesSummary: 'Materiales Personal + relé, zócalo y diodo de protección',
+      },
+      {
+        id: 'auto_total',
+        group: 'auto',
+        name: 'Auto Total',
+        hardwareModel: 'Teltonika FMC920',
+        distributorPrice: 470,
+        suggestedPublicPrice: 1100,
+        renewalMonthlyB2B: 27,
+        renewalAnnualB2B: 270,
+        renewalAnnualPublic: 530,
+        accessoriesSummary: 'Materiales Personal + sistema SOS + accesorios de inmovilización',
+      },
+      {
+        id: 'empresarial',
+        group: 'empresa',
+        name: 'Empresarial',
+        hardwareModel: 'Teltonika FMC130',
+        distributorPrice: 550,
+        suggestedPublicPrice: 1300,
+        renewalMonthlyB2B: 30,
+        renewalAnnualB2B: 300,
+        renewalAnnualPublic: 590,
+        accessoriesSummary: 'Teltonika FMC130 + accesorios de seguridad SOS e inmovilización',
+      },
+    ],
+  },
   benefits: [
     {
-      title: 'Panel Independiente con tu Identidad',
+      title: 'Panel Privado con tu Identidad',
       description:
-        'Administra tu propia cartera de clientes, stock de dispositivos y alertas en un entorno privado con tu logo y color corporativo.',
+        'Gestiona clientes, asigna dispositivos desde tu stock y controla renovaciones con total independencia operativa.',
     },
     {
-      title: 'Kits Probados y Listos para Instalar',
+      title: 'Dos Modalidades de Compra',
       description:
-        'Cada kit se entrega configurado, validado en banco, con SIM IoT y empaque de Industrias CopAI para reducir tiempos en taller.',
+        'Compra Equipo Esencial desde S/ 260 si cuentas con materiales propios, o Kit Completo listo para instalar.',
     },
     {
-      title: 'Doble Fuente de Ingresos',
+      title: '12 Meses Incluidos en Cada Equipo',
       description:
-        'Genera utilidad en la venta inicial del kit instalado y construye ingresos recurrentes cada año con las renovaciones de tu cartera.',
+        'Cada unidad se entrega activada con SIM IoT y plataforma durante el primer año; las renovaciones empiezan al año 2.',
     },
     {
-      title: 'Cobertura y Soporte a Nivel Nacional',
+      title: 'Renovación Flexible (Mensual o Anual)',
       description:
-        'Despachos a todo el Perú, documentación técnica para electricistas automotrices y acompañamiento comercial directo.',
+        'A partir del segundo año eliges modalidad mensual o anual por vehículo (alternativas, no acumulativas).',
     },
   ],
 };
 
 /**
- * 7. SERVICIOS EMPRESARIALES ADICIONALES (Solo servicios realmente disponibles)
+ * 10. SERVICIOS EMPRESARIALES ADICIONALES (Solo módulos disponibles — sin precios terminados en 9)
  */
 export const ENTERPRISE_ADDON_SERVICES = [
   {
     id: 'gestion-flotas',
-    badge: 'Operación Mensual',
+    badge: 'Mensual por Empresa',
     title: 'Gestión Avanzada de Flotas',
-    priceLabel: 'S/ 99',
+    priceValue: 100,
+    priceLabel: 'S/ 100',
     priceUnit: '/ mes por empresa',
     description:
-      'Acompañamiento operativo para empresas de transporte: configuración de políticas de velocidad, auditoría de reportes Excel/PDF y soporte prioritario para tu equipo de monitoreo.',
+      'Acompañamiento operativo para empresas con flotas activas: configuración de límites de velocidad, soporte prioritario y revisión de reportes consolidados.',
     highlights: [
-      'Asistencia operativa en paneles multi-usuario (Gerente, Operador, Propietario)',
-      'Configuración de límites de velocidad y reportes periódicos',
-      'Atención técnica prioritaria para la flota activa',
+      'Acompañamiento en paneles con roles Gerente, Operador y Propietario',
+      'Políticas de alertas y control de exceso de velocidad por empresa',
+      'Soporte técnico prioritario sobre unidades operativas',
     ],
   },
   {
     id: 'personalizacion-corporativa',
     badge: 'Implementación Única',
     title: 'Personalización Corporativa Avanzada',
-    priceLabel: 'S/ 299',
-    priceUnit: 'por implementación',
+    priceValue: 300,
+    priceLabel: 'S/ 300',
+    priceUnit: 'pago único',
     description:
-      'Despliegue con identidad visual de tu empresa: subdominio dedicado (tuempresa.industriascopai.com), logotipo corporativo, paleta de color e ícono instalable en iOS y Android.',
+      'Despliegue de plataforma con subdominio propio (tuempresa.industriascopai.com), logotipo corporativo, colores de marca e ícono instalable en iOS y Android.',
     highlights: [
-      'Subdominio propio bajo industriascopai.com',
-      'Logo corporativo, colores y Web App instalable personalizada',
-      'Configuración inicial de roles y estructura de usuarios',
+      'Subdominio corporativo dedicado bajo industriascopai.com',
+      'Identidad visual propia y Web App instalable con logo de tu empresa',
+      'Estructura inicial de cuentas y permisos de monitoreo',
     ],
   },
   {
     id: 'capacitacion',
-    badge: 'Equipo Técnico y Operativo',
+    badge: 'Equipo Operativo y Técnico',
     title: 'Capacitación Especializada',
-    priceLabel: 'Desde S/ 199',
+    priceValue: 200,
+    priceLabel: 'Desde S/ 200',
     priceUnit: 'por sesión',
     description:
-      'Entrenamiento práctico para gerentes, operadores de monitoreo o técnicos instaladores sobre uso de plataforma, atención de alertas y buenas prácticas de instalación segura.',
+      'Entrenamiento práctico para gerentes, operadores de monitoreo o técnicos instaladores sobre uso de plataforma, protocolos de alertas e instalación segura.',
     highlights: [
-      'Manejo completo de consola web, alertas e historial de rutas',
-      'Protocolo seguro de inmovilización remota y Modo Resguardo',
-      'Guía técnica de instalación automotriz 12V / 24V',
+      'Operación de consola web, historial de rutas y reportes Excel/PDF',
+      'Protocolo de inmovilización segura y gestión de Modo Resguardo',
+      'Buenas prácticas de compatibilidad eléctrica 12V / 24V',
     ],
   },
   {
     id: 'integraciones-api',
-    badge: 'A Medida',
+    badge: 'Proyecto a Medida',
     title: 'Integraciones API',
+    priceValue: null,
     priceLabel: 'Previa cotización',
     priceUnit: 'según alcance técnico',
     description:
-      'Evaluación e integración a medida para conectar telemetría, ubicación o reportes de tu flota con tus sistemas administrativos o ERP internos.',
+      'Evaluación técnica y desarrollo a medida para enlazar datos de ubicación o eventos de tu flota con sistemas internos o ERP de tu empresa.',
     highlights: [
-      'Levantamiento de requerimientos y arquitectura técnica',
-      'Cotización cerrada según volumen y endpoints requeridos',
-      'Acompañamiento durante pruebas y puesta en producción',
+      'Definición de alcance, seguridad y endpoints requeridos',
+      'Cotización formal según complejidad y volumen',
+      'Validación en ambiente de pruebas antes de producción',
     ],
   },
 ];
 
 /**
- * 6 Capas de Seguridad Activa Implementadas en CopAI GPS
+ * 6 Capas de Seguridad Activa Reales en CopAI GPS
  */
 export const SECURITY_LAYERS = [
   {
     id: 'motor',
-    badge: 'Seguridad Plus y Empresarial',
-    title: 'Inmovilización Remota Segura',
+    badge: 'Inmovilización Segura',
+    title: 'Bloqueo Remoto como Inmovilización Segura',
     accent: 'emerald',
     description:
-      'Bloqueo y desbloqueo remoto desde tu celular con contraseña y protección vial inteligente (solo ejecuta a ≤ 20 km/h). Función sujeta a compatibilidad eléctrica y validación de instalación vehicular.',
-    includedIn: 'Planes Seguridad Plus y Empresarial',
+      'Diseñado como inmovilización segura del vehículo (nunca apagado indiscriminado en circulación): requiere contraseña y valida velocidad ≤ 20 km/h, sujeto a compatibilidad eléctrica y validación técnica.',
+    includedIn: 'Planes Seguridad Plus, Total y Empresarial',
   },
   {
     id: 'jammer',
@@ -307,16 +771,16 @@ export const SECURITY_LAYERS = [
     title: 'Detección Anti-Jammer RF 24/7',
     accent: 'violet',
     description:
-      'Vigilancia por hardware Teltonika siempre activa las 24 horas sin falsas alarmas por sueño o estacionamiento subterráneo. Detecta interferencia RF real de inhibidores de señal.',
+      'Vigilancia por hardware Teltonika activa las 24 horas para detectar interferencia RF real de inhibidores de señal, sin falsas alarmas por sueño o estacionamiento techado.',
     includedIn: 'Incluido 24/7 en todos los planes',
   },
   {
     id: 'resguardo',
-    badge: 'Escudo Individual',
+    badge: 'Escudo Persistente',
     title: 'Modo Resguardo 20 m ("¿Fuiste tú?")',
     accent: 'indigo',
     description:
-      'Activa tu escudo privado por vehículo al estacionar (permanece activo los días que decidas). Si encienden el motor pregunta "¿Fuiste tú?"; si lo remolcan o desplazan > 20 m, alerta al instante.',
+      'Escudo individual por vehículo que permanece activo los días que decidas. Si encienden el motor pregunta "¿Fuiste tú?"; si lo desplazan o remolcan > 20 m, notifica al instante.',
     includedIn: 'Incluido en todos los planes',
   },
   {
@@ -325,7 +789,7 @@ export const SECURITY_LAYERS = [
     title: 'Detección de Choques y Caídas',
     accent: 'fuchsia',
     description:
-      'Sensor inercial calibrado para impactos reales o caídas en motocicleta (sin falsas alarmas por baches), notificando con ubicación exacta y velocidad registrada.',
+      'Acelerómetro calibrado para impactos reales o caídas en motocicleta, enviando aviso con ubicación exacta y velocidad registrada.',
     includedIn: 'Incluido en todos los planes',
   },
   {
@@ -334,7 +798,7 @@ export const SECURITY_LAYERS = [
     title: 'Alerta de Sabotaje de Batería',
     accent: 'orange',
     description:
-      'La batería interna de respaldo detecta de inmediato cualquier corte o desconexión de la batería principal de 12V o 24V y envía notificación prioritaria a tus dispositivos.',
+      'La batería interna de respaldo detecta corte o desconexión de la batería principal de 12V o 24V y envía notificación prioritaria a tus dispositivos.',
     includedIn: 'Incluido en todos los planes',
   },
   {
@@ -343,200 +807,88 @@ export const SECURITY_LAYERS = [
     title: 'Botón Físico SOS y Control de Velocidad',
     accent: 'red',
     description:
-      'Botón físico oculto en cabina con alerta prioritaria de sirena en el Plan Empresarial, más avisos inteligentes de exceso de velocidad sin spam en todos los planes.',
-    includedIn: 'Velocidad en todos · Botón SOS en Empresarial',
+      'Botón físico SOS oculto con alerta de sirena de máxima prioridad (planes SOS, Total y Empresarial, validado por modelo) más avisos de exceso de velocidad sin spam.',
+    includedIn: 'Velocidad en todos · SOS en planes SOS/Total/Emp.',
   },
 ];
 
 /**
- * Categorías de vehículos compatibles
- */
-export const VEHICLE_CATEGORIES = [
-  {
-    id: 'particulares',
-    badge: 'Uso Personal',
-    title: 'Autos y Camionetas Particulares',
-    subtitle: 'Pickups 4x4, SUVs, Sedanes y Vehículos de Uso Diario',
-    description:
-      'Protección completa para tu camioneta o auto particular. Rastreo 4G en tiempo real, Modo Resguardo 20 m al estacionar, Anti-Jammer RF 24/7 y opción de inmovilización remota segura.',
-    examples: ['Camionetas Pick-Up (Hilux, Amarok, Frontier, L200)', 'SUVs y Crossovers', 'Autos Sedán, Hatchback y Taxis'],
-    image: '/images/vehiculo-camioneta-particular.jpg',
-    recommendedPlan: 'Personal (S/ 899) o Seguridad Plus (S/ 1,249)',
-    voltageSpec: 'Sistema 12V DC con batería interna de respaldo',
-  },
-  {
-    id: 'multifamiliar',
-    badge: 'Hasta 3 Usuarios por Cuenta',
-    title: 'Multi-Vehículo Familiar',
-    subtitle: '2 o más vehículos particulares en una sola cuenta familiar',
-    description:
-      'Agrupa los vehículos de tu familia en un mismo mapa con hasta 3 accesos individuales independientes. Cada familiar administra su propio Modo Resguardo por unidad sin interferencias.',
-    examples: ['2 o más vehículos familiares en un solo mapa', 'Hasta 3 accesos independientes (Padres e Hijos)', 'Control seguro con contraseña personal'],
-    image: '/images/vehiculo-multifamiliar.jpg',
-    recommendedPlan: 'Personal (S/ 899) o Seguridad Plus (S/ 1,249)',
-    voltageSpec: 'Gestión familiar unificada sin costo corporativo extra',
-  },
-  {
-    id: 'minivanes',
-    badge: 'Transporte de Pasajeros',
-    title: 'Minivanes, Sprinter y Transporte Turístico',
-    subtitle: 'Mercedes-Benz Sprinter, Renault Master, H1 y Flotas Interprovinciales',
-    description:
-      'Diseñado para transporte de pasajeros, turismo y personal en ciudad y carretera. Incluye botón físico SOS en cabina, roles Gerente/Operador/Propietario, historial limpio y reportes Excel y PDF.',
-    examples: ['Mercedes-Benz Sprinter', 'Renault Master / Kangoo', 'Hyundai H1, Toyota Hiace, Volkswagen Crafter'],
-    image: '/images/flota-mercedes-sprinter.jpg',
-    recommendedPlan: 'Seguridad Plus (S/ 1,249) o Empresarial (S/ 1,499)',
-    voltageSpec: 'Cobertura nacional 4G + memoria interna offline',
-  },
-  {
-    id: 'camiones',
-    badge: '12V y 24V Nativo',
-    title: 'Camiones, Tráileres y Carga Pesada',
-    subtitle: 'Tractocamiones, Furgones, Volquetes y Operaciones Mineras',
-    description:
-      'Terminal industrial europeo Teltonika FMC130 con rango eléctrico nativo de 10V a 30V DC (12V y 24V) sin reductores riesgosos, botón SOS, inmovilización segura y reportes gerenciales.',
-    examples: ['Camiones y Tractocamiones 24V', 'Unidades y volquetes en ruta minera', 'Furgones de reparto y carga nacional'],
-    image: '/images/vehiculo-camion-trailer.jpg',
-    recommendedPlan: 'CopAI GPS Empresarial (S/ 1,499)',
-    voltageSpec: 'Rango eléctrico industrial 10 – 30V DC (12V / 24V)',
-  },
-  {
-    id: 'motos',
-    badge: 'Ultracompacto + Anticaída',
-    title: 'Motos y Vehículos Compactos',
-    subtitle: 'Motocicletas Personales, Delivery y Unidades Lineales',
-    description:
-      'Con solo 12 mm de espesor se instala de forma discreta en cualquier motocicleta. Integra detección calibrada de caídas, Modo Resguardo contra levante/remolque y bloqueo seguro.',
-    examples: ['Motocicletas urbanas y de ruta', 'Flotas de mensajería y reparto', 'Cuatrimotos y vehículos compactos'],
-    image: '/images/vehiculo-moto.jpg',
-    recommendedPlan: 'Personal (S/ 899) o Seguridad Plus (S/ 1,249)',
-    voltageSpec: 'Ultradelgado (79 × 43 × 12 mm) + sensor de inclinación y caída',
-  },
-];
-
-/**
- * Hardware Europeo Oficial Teltonika (Lituania)
- */
-export const EUROPEAN_HARDWARE = [
-  {
-    id: 'fmc920',
-    badge: 'Planes Personal y Seguridad Plus',
-    modelTitle: 'Teltonika FMC920 4G LTE',
-    referenceCode: 'Terminal Europeo Compacto · 5 Pines',
-    origin: 'Fabricado en Europa (Lituania)',
-    image: '/images/fmc920-copai.jpg',
-    idealFor: 'Autos particulares, camionetas Pick-Up, SUVs, taxis, motos y cuentas familiares',
-    highlights: [
-      { label: 'Conectividad', value: '4G LTE Cat 1 + SIM IoT Multioperador Nacional' },
-      { label: 'Rango Eléctrico', value: '10 – 30 V DC (Compatible 12V y 24V)' },
-      { label: 'Inmovilización Segura', value: 'Salida DOUT1 (Plan Seguridad Plus · sujeto a validación)' },
-      { label: 'Batería de Respaldo', value: 'Li-Ion 3.7V 170 mAh integrada (alerta sabotaje 0V)' },
-      { label: 'Dimensiones', value: '79 × 43 × 12 mm (Perfil ultradelgado)' },
-      { label: 'Seguridad Activa', value: 'Ignición, Remolque, Choque/Caída y Anti-Jammer RF 24/7' },
-    ],
-  },
-  {
-    id: 'fmc130',
-    badge: 'Plan Empresarial / Flotas',
-    modelTitle: 'Teltonika FMC130 4G LTE',
-    referenceCode: 'Terminal Europeo Industrial · 12 Pines',
-    origin: 'Fabricado en Europa (Lituania)',
-    image: '/images/fmc130-copai.jpg',
-    idealFor: 'Empresas de transporte, minivanes Sprinter/Master, camiones 24V, tráileres y minería',
-    highlights: [
-      { label: 'Conectividad', value: '4G LTE Cat 1 + Bluetooth LE 4.0 de alto desempeño' },
-      { label: 'Rango Eléctrico', value: '10 – 30 V DC industrial con protección contra picos' },
-      { label: 'Entradas / Salidas', value: '12 Pines: Ignición + Botón SOS físico + Salida DOUT1' },
-      { label: 'Seguridad Activa', value: 'Anti-Jammer RF 24/7, Choque calibrado, Remolque y Sabotaje' },
-      { label: 'Batería de Respaldo', value: 'Li-Ion 3.7V 170 mAh con aviso inmediato de corte eléctrico' },
-      { label: 'Memoria Offline', value: 'Hasta 220,000 registros históricos en zonas sin cobertura' },
-    ],
-  },
-];
-
-/**
- * Capacidades reales verificadas de la plataforma CopAI GPS
+ * Capacidades reales implementadas en la plataforma CopAI GPS
  */
 export const PLATFORM_CAPABILITIES = [
   {
     title: 'Inmovilización Remota Segura',
     description:
-      'Control de bloqueo/desbloqueo desde el celular o la web con contraseña obligatoria y validación de velocidad ≤ 20 km/h (sujeta a compatibilidad y validación vehicular).',
+      'Control de bloqueo y desbloqueo protegido con contraseña y regla vial ≤ 20 km/h, sujeto a compatibilidad eléctrica y validación de instalación.',
   },
   {
-    title: 'Modo Resguardo 20 m + Anti-Jammer 24/7',
+    title: 'Modo Resguardo 20 m + Anti-Jammer RF',
     description:
-      'Escudo individual persistente por vehículo con aviso "¿Fuiste tú?" al encender el motor, detección de remolque/desplazamiento y detección RF Anti-Jammer 24/7.',
+      'Escudo individual por vehículo con aviso persistente "¿Fuiste tú?" al encender el motor, detección de remolque y vigilancia RF 24/7.',
   },
   {
-    title: 'Alertas Inteligentes sin Ruido Innecesario',
+    title: 'Alertas Inteligentes Diferenciadas',
     description:
-      'Sirena de alta prioridad reservada para emergencias SOS y tonos armónicos claros para sabotaje, choque, resguardo o velocidad, con notificaciones Push en Android e iOS.',
+      'Sirena fuerte reservada para emergencias SOS y tonos suaves para sabotaje, choque, resguardo y velocidad en Android, iPhone (iOS) y Web.',
   },
   {
-    title: 'Historial de Rutas Preciso (Sin Telarañas)',
+    title: 'Historial Preciso sin Telarañas',
     description:
-      'Coordenadas de doble precisión (64 bits) y filtrado anti-rebote en cocheras techadas, con reproductor de recorrido, paradas exactas y horas reales de motor.',
+      'Coordenadas de doble precisión (64 bits) y filtro anti-rebote bajo techo, con reproductor de recorrido, paradas y horas reales de motor.',
   },
   {
-    title: 'Roles Corporativos y Acceso Familiar',
+    title: 'Roles Empresariales y Acceso Familiar',
     description:
-      'En empresas: Gerente, Operador y Propietario individual (que visualiza únicamente sus unidades). En cuentas particulares: hasta 3 usuarios familiares independientes.',
+      'En empresas: Gerente, Operador y Propietario individual (ve únicamente sus propias unidades). En particulares: hasta 3 familiares independientes.',
   },
   {
-    title: 'Reportes Consolidados en Excel y PDF',
+    title: 'Reportes Consolidados Excel y PDF',
     description:
-      'Exporta en segundos kilometraje recorrido, horas de motor encendido, velocidad máxima y desglose completo de alertas por vehículo o flota.',
+      'Descarga kilometraje exacto, horas de motor encendido, velocidad máxima y desglose completo de eventos por vehículo o flota.',
   },
 ];
 
 /**
- * Preguntas frecuentes (FAQ) actualizadas con precios oficiales vigentes
+ * Preguntas frecuentes (FAQ) 100% alineadas con las tarifas vigentes
  */
 export const FAQ_ITEMS = [
   {
-    question: '¿Qué incluye el precio inicial de los planes Personal (S/ 899), Seguridad Plus (S/ 1,249) y Empresarial (S/ 1,499)?',
+    question: '¿Una minivan de 16 pasajeros debe contratar obligatoriamente el Plan Empresarial?',
     answer:
-      'Todos los planes incluyen el equipo Teltonika 4G original, instalación estándar, accesorios correspondientes, configuración técnica, SIM IoT y acceso completo a la plataforma web y móvil durante los primeros 12 meses. A partir del segundo año solo pagas la renovación anual: S/ 390 (Personal), S/ 490 (Seguridad Plus) o S/ 590 (Empresarial).',
+      'No. En Industrias CopAI no clasificamos una minivan de 16 pasajeros automáticamente como cliente empresarial. Puedes elegir Personal (S/ 750), Personal SOS (S/ 850), Seguridad Plus (S/ 1,000) o Seguridad Total (S/ 1,100) según las funcionalidades que necesites. El Plan Empresarial (S/ 1,300 con FMC130) es ideal cuando requieres administración multi-flota, roles de usuarios y reportes corporativos.',
   },
   {
-    question: '¿Cómo funciona la inmovilización remota segura de motor?',
+    question: '¿Puedo contratar Botón SOS sin bloqueo remoto, o bloqueo remoto sin SOS?',
     answer:
-      'Disponible en los planes Seguridad Plus y Empresarial. Exige confirmación con tu contraseña y bloquea automáticamente la ejecución si el vehículo circula por encima de 20 km/h. La instalación emplea un relé automotriz en configuración segura y está sujeta a compatibilidad eléctrica y validación técnica previa en cada vehículo.',
+      'Sí. En nuestro configurador B2C ambas funciones son 100% independientes tanto en autos como en motocicletas: puedes elegir Personal (base), Personal SOS (solo SOS), Seguridad Plus (solo inmovilización segura) o Seguridad Total (ambos).',
   },
   {
-    question: '¿Cómo funciona el Programa de Socios Distribuidores B2B?',
+    question: '¿El bloqueo remoto apaga el motor mientras el vehículo circula en carretera?',
     answer:
-      'Adquieres kits mayoristas completos listos para instalar (Personal S/ 399, Seguridad Plus S/ 489, Empresarial S/ 589) que ya incluyen GPS Teltonika original, accesorios, configuración, pruebas, SIM IoT, plataforma por 12 meses y empaque de Industrias CopAI. Tú realizas la instalación, vendes al precio sugerido (o según tu mercado) y a partir del año 2 renuevas cada unidad desde S/ 199/año o S/ 20/mes.',
+      'No. Presentamos e implementamos el bloqueo remoto como una función de inmovilización segura del vehículo, nunca como apagado indiscriminado en circulación. Requiere contraseña personal, bloquea la ejecución por encima de 20 km/h y está sujeta a compatibilidad eléctrica y validación técnica previa.',
   },
   {
-    question: '¿Cómo obtengo la Licencia de Distribuidor gratuita durante el primer año?',
+    question: '¿Qué diferencia hay entre Modalidad A (Equipo Esencial) y Modalidad B (Kit Completo) para distribuidores?',
     answer:
-      'La licencia profesional anual es de S/ 299 por distribuidor (no por vehículo). Puedes obtenerla GRATIS durante el primer año de dos maneras: iniciando con una compra de 5 o más dispositivos, o accediendo a nuestra promoción de lanzamiento exclusiva para los 3 primeros socios distribuidores sin mínimo de 5 equipos. Desde el segundo año todos renuevan su licencia por S/ 299 anuales.',
+      'Equipo Esencial (FMC920 S/ 260 o FMC130 S/ 320) incluye GPS Teltonika original, SIM IoT activada, configuración, registro y 12 meses de plataforma, sin accesorios de instalación (ideal si cuentas con tus propios materiales). Kit Completo (desde S/ 330 en autos y S/ 360 en motos) suma los accesorios correspondientes a cada plan (alimentación/protección, SOS y/o relé-zócalo-diodo). En ambas modalidades el distribuidor instala y el envío se cotiza aparte.',
   },
   {
-    question: '¿Cómo funcionan las renovaciones B2B para distribuidores a partir del segundo año?',
+    question: '¿Cómo funciona la Licencia Profesional B2B de S/ 300 anuales?',
     answer:
-      'Una vez cumplidos los primeros 12 meses incluidos en cada kit, puedes elegir libremente modalidad mensual o anual por vehículo activo: Personal (S/ 20/mes o S/ 199/año), Seguridad Plus (S/ 25/mes o S/ 249/año) y Empresarial (S/ 30/mes o S/ 299/año). Ambas modalidades incluyen conectividad SIM IoT y acceso a la plataforma.',
+      'La licencia profesional de S/ 300 anuales se cobra por distribuidor (no por vehículo) y habilita el panel de distribuidores, gestión de clientes, dispositivos y renovaciones. Es GRATIS durante el primer año para los 3 primeros distribuidores registrados y aprobados, o al realizar una compra inicial de 5 equipos o más. Desde el segundo año todos renuevan su licencia por S/ 300 anuales.',
   },
   {
-    question: '¿Qué sucede si un vehículo circula por zonas de provincia o carretera sin señal celular?',
+    question: '¿Qué consideraciones aplican en la instalación para motocicletas y mototaxis?',
     answer:
-      'El posicionamiento satelital continúa operando y el terminal Teltonika guarda los puntos en su memoria interna (hasta 220,000 registros en FMC130). Al recuperar cobertura 4G, sincroniza automáticamente el recorrido completo en el historial sin perder kilometraje.',
+      'Todos los planes de moto (desde S/ 550 con 12 meses incluidos) contemplan instalación discreta, validación eléctrica previa y protección frente a humedad y condiciones ambientales, además de validación previa de funciones SOS e inmovilización según modelo.',
   },
 ];
 
-/**
- * Helper para WhatsApp comercial
- */
 export function buildWhatsAppUrl(customMessage) {
   const encoded = encodeURIComponent(customMessage);
   return `https://wa.me/${BRAND_CONFIG.whatsappNumber}?text=${encoded}`;
 }
 
-/**
- * Helper para Correo comercial
- */
 export function buildMailtoUrl(subject, bodyText) {
   const encodedSubject = encodeURIComponent(subject);
   const encodedBody = encodeURIComponent(bodyText);
